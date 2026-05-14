@@ -1,0 +1,1172 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700;900&family=Barlow+Condensed:wght@600;700;800&display=swap" rel="stylesheet">
+<title>Seleccionador y Calculador — Sistema de Colección de Polvos | Calidra</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#0d1117;--bg2:#161b22;--bg3:#1c2128;--bg4:#21262d;
+  --border:#30363d;--border2:#444c56;
+  --text:#e6edf3;--muted:#7d8590;--muted2:#adbac7;
+  --A:#58a6ff;--A2:#3fb950;--A3:#d2a8ff;--A4:#f78166;
+  --W:#e3b341;--D:#f85149;--rad:8px;--rad2:5px;
+  --mono:'Courier New',Consolas,monospace;
+}
+body{background:var(--bg);color:var(--text);font-family:'Segoe UI','Helvetica Neue',Arial,sans-serif;font-size:14px;min-height:100vh;padding-bottom:80px}
+h1{font-family:'Arial Black','Impact',sans-serif;font-size:1.9rem;letter-spacing:.04em;color:var(--A);padding:14px 20px 2px}
+.sub{color:var(--muted);font-size:11px;padding:3px 20px 10px;border-bottom:1px solid var(--border)}
+/* PROYECTO */
+.proy-bar{background:var(--bg2);border-bottom:1px solid var(--border);padding:10px 20px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.proy-field{display:flex;align-items:center;gap:5px;flex:1;min-width:170px}
+.proy-field span{font-size:10px;color:var(--muted);white-space:nowrap;font-weight:600;text-transform:uppercase}
+.proy-field input{background:var(--bg3);border:1px solid var(--border2);border-radius:var(--rad2);color:var(--text);padding:5px 8px;font-size:12px;font-family:var(--mono);width:100%;max-width:220px}
+/* TABS */
+.tabs{display:flex;border-bottom:1px solid var(--border);background:var(--bg2);padding:0 20px;gap:2px;overflow-x:auto}
+.tab{padding:8px 14px;cursor:pointer;font-size:12px;font-weight:500;color:var(--muted2);border-bottom:2px solid transparent;white-space:nowrap;transition:.15s}
+.tab.active{color:var(--A);border-bottom-color:var(--A)}
+.tc{display:none;padding:14px 20px}
+.tc.active{display:block}
+/* FORM */
+.sl{font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:12px 0 5px}
+.ig2{display:grid;grid-template-columns:repeat(auto-fill,minmax(185px,1fr));gap:7px;margin-bottom:8px}
+.ig label{display:block;font-size:11px;color:var(--muted2);margin-bottom:2px}
+.ig input,.ig select{width:100%;background:var(--bg3);border:1px solid var(--border2);border-radius:var(--rad2);color:var(--text);padding:5px 8px;font-size:12px;font-family:var(--mono)}
+.ig input:focus,.ig select:focus{outline:none;border-color:var(--A)}
+/* MATERIAL */
+.mat-row{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:12px}
+.mb{padding:4px 11px;border:1.5px solid var(--border2);border-radius:20px;cursor:pointer;font-size:11px;font-weight:500;background:var(--bg3);color:var(--muted2);transition:.15s}
+.mb:hover{border-color:var(--A)}.mb.on{background:var(--A);border-color:var(--A);color:#000}
+/* EQ GRID */
+.eq-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(125px,1fr));gap:5px;margin-bottom:12px}
+.eb{background:var(--bg3);border:1.5px solid var(--border);border-radius:var(--rad);padding:7px 5px;cursor:pointer;text-align:center;transition:.15s}
+.eb:hover{border-color:var(--A2)}.eb.on{border-color:var(--A);background:#162030}
+.ei{font-size:19px;margin-bottom:2px}.en{font-size:10px;font-weight:500;color:var(--muted2);line-height:1.3}.ec{font-size:9px;color:var(--muted);margin-top:1px;text-transform:uppercase}
+/* BUTTONS */
+.bcalc{background:var(--A);color:#000;font-weight:700;padding:8px 22px;border:none;border-radius:var(--rad);cursor:pointer;font-family:'Arial Black',sans-serif;font-size:13px;margin-top:8px;transition:.15s}
+.bcalc:hover{opacity:.85}
+.badd{background:var(--bg3);border:1.5px solid var(--A2);color:var(--A2);font-weight:600;font-size:11px;padding:5px 12px;border-radius:var(--rad2);cursor:pointer;transition:.15s;margin-top:7px}
+.badd:hover{background:#102010}
+.bexp{background:var(--bg3);border:1.5px solid var(--W);color:var(--W);font-weight:600;font-size:11px;padding:5px 12px;border-radius:var(--rad2);cursor:pointer;transition:.15s;margin-top:7px}
+.bexp:hover{background:#1a1500}
+.bpres{background:var(--bg3);border:1.5px solid var(--A4);color:var(--A4);font-weight:600;font-size:11px;padding:5px 12px;border-radius:var(--rad2);cursor:pointer;transition:.15s;margin-top:7px}
+/* TOGGLE SWITCH */
+.tog-wrap{display:flex;align-items:center;gap:8px;margin:10px 0}
+.tog{position:relative;width:40px;height:22px;cursor:pointer}
+.tog input{opacity:0;width:0;height:0}
+.tog-sl{position:absolute;inset:0;background:var(--bg4);border-radius:22px;transition:.3s;border:1px solid var(--border2)}
+.tog input:checked+.tog-sl{background:var(--A4)}
+.tog-sl:before{content:'';position:absolute;height:16px;width:16px;left:2px;bottom:2px;background:#fff;border-radius:50%;transition:.3s}
+.tog input:checked+.tog-sl:before{transform:translateX(18px)}
+.tog-label{font-size:12px;color:var(--muted2);font-weight:500}
+/* RESULTS */
+.rp{display:none;margin-top:12px}.rp.vis{display:block}
+.rh{font-family:'Arial Black','Impact',sans-serif;font-size:1.2rem;color:var(--A2);border-bottom:1px solid var(--border2);padding-bottom:4px;margin-bottom:9px}
+.rg{display:grid;grid-template-columns:repeat(auto-fill,minmax(135px,1fr));gap:7px;margin-bottom:10px}
+.rc{background:var(--bg3);border:1px solid var(--border2);border-radius:var(--rad);padding:9px}
+.rl{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;margin-bottom:2px}
+.rv{font-family:var(--mono);font-size:1.2rem;font-weight:600}.ru{font-size:10px;color:var(--muted);margin-top:1px}
+.rv.ca{color:var(--A)}.rv.ca2{color:var(--A2)}.rv.ca3{color:var(--A3)}.rv.cw{color:var(--W)}.rv.cd{color:var(--D)}
+.db{background:var(--bg3);border:1px solid var(--border);border-radius:var(--rad);padding:11px;margin-bottom:9px}
+.db h3{font-size:11px;font-weight:600;color:var(--muted2);text-transform:uppercase;letter-spacing:.05em;margin-bottom:7px}
+.dt{width:100%;border-collapse:collapse;font-size:12px}
+.dt th{text-align:left;color:var(--muted);font-size:10px;padding:3px 7px;border-bottom:1px solid var(--border);font-family:var(--mono)}
+.dt td{padding:4px 7px;border-bottom:1px solid var(--border);font-family:var(--mono);vertical-align:top}
+.dt td:first-child{color:var(--muted2)}
+.ca{color:var(--A)!important}.ca2{color:var(--A2)!important}.ca3{color:var(--A3)!important}.cw{color:var(--W)!important}.cd{color:var(--D)!important}.ca4{color:var(--A4)!important}
+.step{display:flex;justify-content:space-between;padding:4px 7px;border-radius:4px;background:var(--bg4);font-family:var(--mono);font-size:11px;margin-bottom:3px}
+.step.hi{background:#162030;border-left:3px solid var(--A)}
+.cnote{background:#111820;border-left:3px solid var(--A);padding:6px 10px;font-size:11px;color:var(--muted2);border-radius:0 4px 4px 0;margin-top:5px}
+/* SYSTEM */
+.si{background:var(--bg3);border:1px solid var(--border2);border-radius:var(--rad2);padding:7px 10px;margin-bottom:5px}
+.si-top{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:5px}
+.badge{background:var(--bg4);border:1px solid var(--border);border-radius:10px;padding:2px 7px;font-family:var(--mono);font-size:10px}
+.jrow{display:flex;gap:5px;margin-top:5px;flex-wrap:wrap}
+.jb{padding:3px 9px;border:1.5px solid var(--border2);border-radius:12px;cursor:pointer;font-size:10px;background:var(--bg3);color:var(--muted2);transition:.15s}
+.jb:hover{border-color:var(--A3)}.jb.on{background:var(--A3);border-color:var(--A3);color:#000}
+.bdel{background:none;border:none;color:var(--D);cursor:pointer;font-size:14px;padding:2px 5px}
+/* CONV */
+.conv-item{background:var(--bg3);border:1px solid var(--border);border-radius:var(--rad2);padding:8px 10px;margin-bottom:6px}
+/* MODAL */
+.modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.78);z-index:200;align-items:center;justify-content:center}
+.modal.open{display:flex}
+.mbox{background:var(--bg2);border:1px solid var(--border2);border-radius:var(--rad);padding:20px;width:min(700px,96vw);max-height:92vh;overflow-y:auto}
+.mbox h2{font-family:'Arial Black',sans-serif;font-size:1.3rem;color:var(--A);margin-bottom:12px}
+.ds-sec{font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:var(--A3);margin:11px 0 5px;border-bottom:1px solid var(--border);padding-bottom:3px}
+.dsg{display:grid;grid-template-columns:repeat(auto-fill,minmax(165px,1fr));gap:6px}
+.df label{display:block;font-size:10px;color:var(--muted);margin-bottom:2px}
+.df input,.df textarea{width:100%;background:var(--bg3);border:1px solid var(--border2);border-radius:var(--rad2);color:var(--text);padding:5px 7px;font-size:11px;font-family:var(--mono)}
+.df textarea{resize:vertical;min-height:48px}
+.mact{display:flex;gap:8px;justify-content:flex-end;margin-top:12px;flex-wrap:wrap}
+.bsave{background:var(--A2);color:#000;font-weight:700;font-size:12px;padding:7px 16px;border:none;border-radius:var(--rad2);cursor:pointer}
+.bclose{background:var(--bg4);color:var(--text);font-size:12px;padding:7px 16px;border:1px solid var(--border2);border-radius:var(--rad2);cursor:pointer}
+/* WARN/OK/INFO */
+.wbox{background:#1a1400;border-left:3px solid var(--W);padding:7px 10px;font-size:11px;color:var(--W);border-radius:0 4px 4px 0;margin-top:7px;line-height:1.8}
+.obox{background:#0d1a0d;border-left:3px solid var(--A2);padding:7px 10px;font-size:11px;color:var(--A2);border-radius:0 4px 4px 0;margin-top:7px;line-height:1.8}
+.ibox{background:#111820;border-left:3px solid var(--A);padding:7px 10px;font-size:11px;color:var(--muted2);border-radius:0 4px 4px 0;margin-bottom:9px;line-height:1.7}
+/* PRESIÓN */
+.pres-panel{background:var(--bg2);border:1.5px solid var(--A4);border-radius:var(--rad);padding:12px;margin-top:10px}
+.pres-panel h4{font-size:11px;font-weight:700;color:var(--A4);text-transform:uppercase;letter-spacing:.06em;margin-bottom:10px}
+.pres-tramo{background:var(--bg3);border:1px solid var(--border2);border-radius:var(--rad2);padding:8px 10px;margin-bottom:6px;display:grid;grid-template-columns:auto 1fr 1fr 1fr 1fr auto;gap:6px;align-items:center}
+.pt-lbl{font-size:11px;color:var(--A4);font-weight:600;white-space:nowrap}
+.pt-del{background:none;border:none;color:var(--D);cursor:pointer;font-size:13px}
+/* PRINT / EXPORT */
+@media print{
+  body{background:#fff;color:#000;font-size:11px}
+  .tabs,.tab,.proy-bar button,.badd,.bexp,.bpres,.bcalc,.bdel,.jb,.jrow,.tog-wrap,
+  #tab-calc,#tab-ducto,#tab-valvula,.modal,#noPrint{display:none!important}
+  .tc{display:block!important;padding:0}
+  .db{border:1px solid #ccc;background:#fafafa;break-inside:avoid}
+  .rh{color:#333;border-bottom:2px solid #333}
+  .rv.ca,.rv.ca2,.rv.ca3,.rv.cw,.ca,.ca2,.ca3,.cw{color:#000!important}
+  .rc{border:1px solid #ccc;background:#f5f5f5}
+  .dt td,.dt th{border-color:#ccc}
+  h1{color:#000;font-size:1.4rem}
+  .sub,.proy-bar{background:#f0f0f0;border:1px solid #ccc;padding:6px 10px;font-size:10px;color:#333}
+  #printHeader{display:block!important}
+}
+#printHeader{display:none;margin-bottom:12px;padding:10px;background:#f0f0f0;border:1px solid #ccc;border-radius:4px;font-size:11px}
+
+/* ══ CALIDRA BRAND VARIABLES ══ */
+:root {
+  --cal-blue:#1a3a6b;
+  --cal-blue2:#0f2548;
+  --cal-gold:#f0a500;
+}
+/* Override body font */
+body { font-family:'Barlow','Segoe UI','Helvetica Neue',Arial,sans-serif; }
+
+/* ══ CORPORATE HEADER ══ */
+.cal-header {
+  background: linear-gradient(135deg, var(--cal-blue2) 0%, var(--cal-blue) 60%, #1e4a85 100%);
+  border-bottom: 3px solid var(--cal-gold);
+  position: relative; overflow: hidden;
+}
+.cal-header::before {
+  content:''; position:absolute; inset:0; pointer-events:none;
+  background: radial-gradient(ellipse at 80% 50%, rgba(255,255,255,0.05) 0%, transparent 60%);
+}
+.cal-header-inner {
+  position:relative; display:flex; align-items:center;
+  padding:16px 24px; gap:20px; flex-wrap:wrap;
+}
+.cal-logo-wrap {
+  background:#fff; border-radius:8px; padding:8px 14px;
+  display:flex; align-items:center; justify-content:center;
+  box-shadow:0 2px 14px rgba(0,0,0,0.3); flex-shrink:0;
+}
+.cal-logo-wrap img { height:56px; display:block; }
+.cal-vdiv {
+  width:1px; height:52px; flex-shrink:0; margin:0 4px;
+  background: linear-gradient(to bottom, transparent, rgba(255,255,255,0.25), transparent);
+}
+.cal-title-block { flex:1; min-width:200px; }
+.cal-eyebrow {
+  font-size:9px; font-weight:700; letter-spacing:.18em;
+  color:var(--cal-gold); text-transform:uppercase;
+  display:flex; align-items:center; gap:6px; margin-bottom:5px;
+}
+.cal-eyebrow::before { content:''; display:inline-block; width:16px; height:1px; background:var(--cal-gold); }
+.cal-tool-title {
+  font-family:'Barlow Condensed', sans-serif;
+  font-weight:800; font-size:1.55rem; letter-spacing:.02em;
+  color:#fff; line-height:1.1; text-transform:uppercase;
+}
+.cal-subtitle { font-size:11px; color:rgba(255,255,255,0.55); margin-top:4px; }
+.cal-credits { margin-top:6px; }
+.cal-credits-area {
+  font-size:9px; font-weight:700; letter-spacing:.1em;
+  color:rgba(255,255,255,0.45); text-transform:uppercase;
+}
+.cal-credits-name { font-size:11.5px; font-weight:600; color:rgba(255,255,255,0.85); }
+.cal-badges { display:flex; flex-direction:column; align-items:flex-end; gap:6px; flex-shrink:0; }
+.cal-badge {
+  font-family:'Courier New', monospace; font-size:10.5px;
+  background:rgba(255,255,255,0.1); border:1px solid rgba(255,255,255,0.2);
+  border-radius:4px; padding:4px 12px; color:rgba(255,255,255,0.85);
+  letter-spacing:.04em; white-space:nowrap; backdrop-filter:blur(4px);
+}
+.cal-badge span { color:var(--cal-gold); font-weight:700; }
+
+/* Updated subbar */
+.sub {
+  color:var(--muted); font-size:11px; padding:5px 24px 7px;
+  border-bottom:1px solid var(--border); background:var(--bg2);
+  display:flex; align-items:center; gap:10px; flex-wrap:wrap;
+}
+.sub-norm {
+  background:rgba(240,165,0,0.12); border:1px solid rgba(240,165,0,0.3);
+  border-radius:3px; padding:1px 7px; color:var(--cal-gold);
+  font-family:monospace; font-size:10px; font-weight:600;
+}
+
+/* Tab active color → gold */
+.tab.active { color:var(--cal-gold) !important; border-bottom-color:var(--cal-gold) !important; }
+.tab { padding:9px 16px; font-weight:600; letter-spacing:.02em; }
+.tabs { padding:0 24px; }
+.tc { padding:16px 24px; }
+</style>
+</head>
+<body>
+
+<!-- ══ CALIDRA CORPORATE HEADER ══ -->
+<div class="cal-header">
+  <div class="cal-header-inner">
+    <div class="cal-logo-wrap">
+      <img src="data:image/png;base64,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3XjjjQ2HjbIy9maeVQu5e82snVbkKyunymi+jTXbMuxm2r996cL5FjfTg1uf1eqLVR/7Jcu+uPiy4cjBBMgADAKzkIURDAAABMhkVmaTjKLzO0+bNi0ajSaTydra2ng8XlVVNXjw4ONjEg6H8/Ly7rzzzu3bt6dSqWg0qh9W/0wkEqNHj2405eKLL969e3cymUw/6YnQEalqrT906NC4cePGjRtXVlYWj8eFEHorcM4Nw4hGo2vXrh03btxzzz3n+35D3eec27ZdUlKSSqX0FMaYECIej7///vuN9q9SygyYjDHDNDhnjDEjHGKCJYRKGESIpoRa5aphVxdMeIhaFiRchWHBOBMGZ4wFAmYtMepzWcHjv1cdi8AFnhRoc8M2jQQLSGRMCB5IgheLHd7y+eZ777133Lhxhw8f1srOGItEIowxwzA455zzhuZC749EIrF79+4ZM2Y88MADdXV12ghrsixr9+7dpaWl6RX0827atKmsrEyIb3fKMw0fY8z3/alTp7788stKKc2W7/u+73POlVKe52kZJJPJxx9/vLS0NBgMKqX0+WNZVkVFxcKFC/URDfXnEiJ+8MEHu3btFEIc2ZUEjAAJ9EmuSCmliJTDVVIQlzzTDTjKZAP7tRt/L57dFpPE0GSITCpQpJQChehzx4bAFf1yLr0UAAxAhdJFlzggmAqYJx2lZCaxMOO+78+YMWPWrFlpaPSdpZREJKVs0qRJx44di4qK2rZtK4TQbGupzJs379NPP9ViQ0RtqVasWPHll1/quXodRLRt++2335ZScs5P3EVkeqi2Za+88goAMMb0om3atPn973//yiuvTJ48uUuXLvpmiBiNRp9++unq6uqGol6/fv2OHTug/tRK/9y1a1fpyk/0GUVAnAgZN7gAACQABQBgSWVIsCSLuEaMOFxb3PbRhzCvrZdypImSKdNHAmCEAOAjEkLQ88FHxxQAIEFZwICoc89LJk1/9snJ/3vLTbc0bdYsRioFknGOiLNmzdq5c6dpmkdDM/DagX/729/mzJkzf/78p556qmnTpmnVkVJu2LDB8zzGmJQyvZuVUholvVf0+FWrVu3atYtz/u10HxE9z1uwYEFVVZU+RoiodevWzz///Pjx46+//vqxY8fOnDmzqKhIStmsWbNu3brl5ubG43E9WAgRi8Xee+89zRMRde/ePS8vT3+VSqU+Wr48kUhwLkiR4EIlksnaWtAbAREAXK4ISSgWR66uuyznD7/xf9LF9VgqqGzhc1KSMYkAyBBAIXMM6RquYi56LgAAghQAAJ0Li+4cMXzsr3/90swXpj3/bPNWLZRONSBUVFS8+eabnLGjnZKc7JzCwsJ27dp16NDh9ttvLyoq0phoAfi+nx4phPjyyy/Xrl0LAEopwzB69+7dvHlz/eA7duxYvnx52iScKPoavjVr1jS0gIMHDy4uLk4mk6lUKplMdu3adcqUKVOnTn399ddfe+21adOmtWzZUkqZ5qm0tDQ9d9iwYYMGDQIAIg4IHy3++xeby81AmJhheKmD06Y7JR+DzuNzBAACzgBd5YqBV7V4dDy07+C4ts+RKzQV6BoXEEhSBMCUzzylgBNy7corAElIAMp3HNtOeI6UavDAQdcNHAQESIScE9HGdRtBKUHAFQedDeIAAF7KTSYS8Xg8Go2uXLly586d+im0APLz8w3D0OaFMbZgwYLKykptXs4555wxY8a0bNlSg+C67rJly2pqak7c+gtt9G3b3r17t5a2Uso0zfPPP1+Dq9XZcZzLL7+8uLgYADzP00YzbSIXLlx46NAhzrmUskWLFr169aqurp7+/PMoPTTZzv2Vq1Z8ckGPCzNidbHn39j/4suB2GEAIAWcyAcIOSKJJhvy0zYP3kNtC5yELzkQoFDICAGPpPzpyC9iBEiIxEirCwESAAACAUME9Hw/GAp17NQJ9FQiAIgl4lHHdU3DZ3DkuiQAWLJ06W9+M9aXflVV1caNG/ft26e1UCnVpUuXHj16aOiFENXV1SUlJRoxKWXHjh2vueaa+fPnb9iwQbshixcv3rRp06WXXppIJE7E9xdayFJK7fjrOUKI7Oxs7aikV7FtWwdfOgAGACIyDGPv3r2LFy+WUmodKSgo6NChQ3bTpvl5eTt37mSMS8T589694xcD43PnRidPb+1JYTBwuFDIwPcBYgR88MBW40d5+eeqpE/iiGp+5xyNZjIUDAIAAUOlACAWO+TEEpgdcdHTw5giBNi6fevW7VvTc7Upl1IWFhZOmjSpsLDQtm0AsCxr1apVmzZt0t8CQJcuXcLhcHFx8euvv66NT11d3fLly3v06HGCcS/T+0s7iA25P1p0hmFkZmaGw2F9sOiJgUBg7dq1mid9CvXt2zc3N7egbUH/K4sVAHoAhGXlmz94+Inqp2eFEjXAHU/5AJwD9zkDgGCv88959D7VpoObRNdgLvv3QfyJaFYwGEREVd+Kkqo8kFq7oZnvW3oxBAb1xgsAADjn+kY5OTmjRo169dVX+/btq2N7znkikViyZEldXZ12Aps2bdq3b19E7N69e4sWLdJMvvPOO1VVVXrMv0cf6lW4VatW+jMAeJ63f//+9Hx9wnz11VevvfbaF198IYSIRCJ6MyYSiUWLFiWTSb0ZQ6FQfn7+5s2bd+3amZObCwBIZACrS8YWL1gUPOy7ViDJiQECKAmKGAAAKzpX5uerw4oYOIwC3nfP7qVnpZMcyEDjH6iJ7n7yj+677+UQBwBiQIgSoFPnosHXX5+bm6s1mohc17MsKz8//4hXTCSE2LNnz/Lly9MQZWVlIeKGDRu+/vrrdu3aQX2Oa/v27atXrzYM44Qsj3YNA4FA8+bNjwiEMd/3y8vLDcOwbVtrtBBi9uzZf/jDHzp37tytW7fzzjvvZz/7WWFh4ebNm5cuXQr128V1ncmTpxiG4ILX1dYBgE/EkKTvr/XqdjfLz9/rBIAsBQBKInIJCgDQIGDCZJJ5BmcmE8RVI3/jBElDoMOLiu0VAMCAFHBA2UKplus2ltfui0YiDEAhKMak9K+4ot8fp/5x5ksz7/uv+w7H48hYLBZ97rnnYrHYM888Y5qm7/uMsVWrVlVUVKQDmsrKyjvvvFPDVVdXB/XmLpVKLV68+Nprrz0RboXGOisr68orr/z73/+eltjSpUs3b97ctWtX3/eFEKtWrZo7dy4ibt68efPmzfPmzevUqVPHjh3XrFmza9cuXRMEZFJCRcU2AEAAQkAD0QOJHFGUO8n1yVQngykpbWaA9IEEoAQA6TiJWJ1r24hKITqEgKCU0pusEcfH2ROmaWZmZkopfd9fWVr63t/eq58DhuAX5DbPOZhUlQe9SAoAQCISMQDPUSnl33zzTSs+WfHyn1+OMCMpCEm98cYbvXr1GjVqlFIqmUzOnz9fSql9EMaY4zg6vtHUMPIvKSnZvHlzly5dbNs+flb4iO4DQHFxcUFBwfbt23WYV15ePnz48BEjRuTl5R06dGjmzJlbt27Vx4OUslOnTp07d47H49rN55yTUv/MGsORAjf5JAAIfERMpVRZjrAjFK5LKgIAAlQ+KgBYuHjR3q/3SlIAiAQEpKPHPn363H///SfiwGl5lJWVPfXUU7ZtV1ZWLlq0aNu2bRyRE5Ncdoxk9rKaJDCFPABcKgRkigiUAikU2X6IBYaPuP2DhYti+w8gE4BM+v6MGTP69+9fUFDw6aefrlmzJn27o216WiEYY9u2bSstLb3wwgtTqdTxQ1+hz4pUKlVYWHjbbbc98sgjWrZEtGHDhrFjx4ZCIW1AtVS0/EePHp2Xl7d8+fJPP/00fftmzbOL+12VHcpOBCjgJEKrv9xTU7O0aldMSWKADD6qrVofiFwQDBu+h34SwVcMkLCioqKiouJo5kKhUDqeTF/85oKBUgCwZs2ahhgxxgQIV8kmqEZm5raO1kjpCxkQ0uMEJAEAEEBIEMideLLHxb1uGjly2sSJlpI+AGNs48aNb7/99rhx45YsWVJZWZn29C644II+ffp4nqf5EUJs2LDh448/1uBo1/Pmm2/OyMholCJtjH46gyGlHDNmzL59+1566SW9ivZt9Imql9CGeNSoUYMGDfJ9/4MPPqipqeGcM0SFeMll/ac+9VwwMyjc2NfT/5JYsumACG3PCq+vtZE4cXd/MvZp89xeQ3+ZvW4lLl+CTKCUCIQNXFj9PDp00OY7fVFTutSTFkZaPA0/6GEOuEYocGNe4RX7k02cOkaQAJDMAkAkg5gikEBGypTKpYhid/xyxIdvz/vqy62cMy2/v/71r3379i0pKUlH8pzz4cOH33333clkUkNnWdaCBQvWr1+fTtd/9NFHZWVll19+ueu6x4Ie0pVFfcSFw+GJEydOmjSpQ4cOOtWj3YD05w4dOjzyyCMPPfRQbm7utm3bFi1apMXm+T4R9Tq/Z26rpqYbjc942Z08PXd3RUGipldubgYoS3mWVDapZehH7r49mX+2IvIlUX2mTa+fzn+5riulTKVSmj3XdfWNdNynuQIAz/OIyPd9fRik19HnZKtWra68sviFadMenPyEWdiG2z5jYBu+RJcBGeQx8hlQUCUzyUfhp5x4UZt2v7p9lALypFRSKqW2bNly1113rV27Np1WO+uss3r27On7fjrJ6Pu+zr6kmUwkEu+++65W/ONYnn9WV7RVEUKYplleXr5+/fry8vJDhw4dPnyYiJo1a1ZUVHTJJZd06dJFy7OqqmrJkiU626OU4lxc0ffyorxWB555oebJF3JjMS+gJOcVGdlrpeOB4/voF/dr0b/PwIEDv9pWsaWszLACoI7ZAeV5Xrt27S677LKqqqqSkhLbtnXaNSMjQxd5hBClpaWff/55usyUTngFg8FWrVo1bdq0oKCgdfNWJP3UJ6X77ntEbCyjzPD6iLGDEIHbps9cr7Blm2vu/21wUJ8oURjDB6N17/xtnpeysd5iuK5rWVYgENC7v2XLlldccUXaoKdD3xUrVuzZs0cIoVW5devWl19++fH9zn+pbekNS0ShUEgnyHSSGQAMw9AlKh34aeOgU9uke6EYM+xU/PkXv37sKSuZYpz54DJiATJkgB9E2WLwkJYTHk61bmbHYxmWJQTzGREiEGPUmMV/mg7H0bXAtPVUSrmum/aDj84paji07UpKx3WlUCaPcKPk4wNjH+Wby8xgIGkFuWLEpQDlxFOJ1m06Pvc/h6/qhXHkXFimiUQS/0UvGno1OuZvhKxlWQ1NvK7CHgf6xuinSRvWdEyrsUinfRo+55FtRcQCFivbWjXiTv7lBi8cCdmMmOMKDLqQ4gZcPyDvkQfsvELXcwQjSQQnEEml7XgjHyPNQ1r7jp575DxjyiRkMnDYoEhAGqWr94ybKNas9S3D8CUncjkIxhKOExw0OGfmZC+YBb4EBCHBR0qz0egW33iQnmBHwb+s843PrI9ZDa42o/rMaXTXIyMRAdAUYG/fKg9U+ZawPOIKPW6ahIfRZMOuz3vsQS+vNbhJgUQArP4Wx6c0942uN2Tg6G816bSBIMGVwUEFSaVc17vskhbPTXB6XKhsEoy7AkxlOCjQoFj5dqPaZixAyIgp4v9cFo/i9puhPAbz3w59+FevrqFT8c2kNweR2TIHQpEsmxj3kyEXwK0jNEdc32L8vU7rdp7DXVP5/CS3Vh7/ISXjcRMPm5JQBqThxBmcf/HZUyfARd091w2Cck3XYL7pkpHXiodCTJFiwEn9OG1Y34D+d0iwIEPf8QLndRY/HxAXmW7KlylXKh66cUjrB+6WbfL9pCIhCJDRd89cfgcSCixPJxsUAgaVwDri53U/+4/jvZ6XJB1QKY8l7GRO66a/vF7mZoLnARBXjBH+CHyetP59pkAgU9HqQ2/MSyz+GJC16N8346afy5wsx/d9wRWg5et3sk7KDU+IkFAo5KRcDg4HQcAlS3IIWmRu2Vb7wtzUus3QxGo6dFBo6DVJwzI83zUUKs4IfwT8Txr6hIgKDQZKeObhBDHTD2Y5yEzbkcJzhAp6nCnD5/XF3B+eEMDlQABhFxWibUgEKRQyZZBSLGAYngdOijj4wbBLzPQUovRRecjFj9L9fLLfXdGuBkMAIEXwTXWC04EQQBFBA1Y1l1TfypduIfgOWe4Tp5PdZYqIRLpih4in7bu1pNkjAHmkP1VfZIwZhlFTU8MYi0Qi6ezCD8TGyewgP5IuRSStWQBQ3zxz5FtZ38VTn1hN/9lwnfQVHWQ0GqMaUMOLeiTVd7I04q3RRarPcQAi1Ke5gIgxNm/evNGjR3/yySc6t3q663466kPEUCik6wE6IASAzMxMnR83TdOyLI2CzmrYth0KhTjnyWRSb3O9YCQS8TzP9339rY71HMfR2ZtwOJz2gG3b1iXvcDicTskhouu6uiLYsE+Ac+44zpHHFiIUCnmel0qlENGyLMMwXNetrq4uKyvr16+fbir4oc3mSbD7WjuEELZtL168uLy8PBgM9u/fv3PnzslkctGiRdnZ2b179965c+fq1auDwSDn3PO83NzcSy+99LPPPqupqendu3c4HNaNYEqptWvX5uTk5OXllZeX79+/P5VKZWRkdO3atXXr1rFY7PPPP49Go6lUKisr68ILL8zJyYnH46tWraqpqdFdpJ7nde3a9dxzz00LwLKsLVu2/OMf/xgwYIAWZ01NTUlJSbt27S688EIp5bp163bu3FlcXExE8+fP79u3b0FBwQn2JXwf+r6WJx1tEtELL7wwZcqU5s2bV1dXP/jgg1u3bkXEMWPGPP7440KIFStWjBw58oMPPrBtOxqNxuNx0zSnT58+bNiw2bNn60wZ53zOnDlDhw6dPXs2AEyaNGnkyJHbt29/9tlnb7311s8++wwARo8ePWHChH379j3xxBMjRozYtWsXAIwfP/6uu+7av39/MpmMxWLpBEs6f/7kk0/ec8895eXlehNUVFQMHz581qxZhmEIIWbNmjV8+PA9e/akUqmnn366tLT0u1WVvy19X8ujuWSM2ba9YMGCurq6oUOHNm/e/NVXX62trW3Tpk0wGLQsC+oD8QEDBtxyyy1QnywLh8NE9NJLL1111VXnnnvupk2bJk6ceOjQoXRzJCLed999BQUFt95667vvvvvoo49Go9H27duPGzeOiH73u9+tXLnypptuCgQCrVu3/tWvfhUOhwHAcRzXdbXNCQaDq1atKi0tra6ufuutt7p27WoYBmNMlyF1x2pGRobOkekGgxPME3x/Ogl2nzGmE7+33Xbb2LFji4uLH3jggRtuuIExVl1dnR6msVi2bBkAuK7bs2fPc889VwiRm5tbVlY2d+7c//7v/37nnXegPn2kgfA878MPP1y6dGlGRsZFF13kum4gEKisrHzzzTdXr17dpUuXn/zkJ6lUijFWU1Pzl7/8xbKsFi1a9O7dWxsx3Vz92muvXXzxxe3atXvzzTdvuOGG7t27O45jGMa6detmzpzp+/6GDRsatnj+aF7ySfB59Bnoed7w4cPfeeedjIyMW2655e677/7666+PfkNBv/VhWZZGx/f9q6++unv37n/+85/nzp27Zs2aG2+8UQiRLtrZtr106dKcnJw//elPAwYM0OUEx3EeeuihZcuWTZw4sVevXul8byAQCAaDpmlC/aYMBAIbN25cvHjxkCFDhg0btm/fvvnz52N9izIA6MK9ft3j+0Pxbenk+DyMsXg8vmPHjl69ei1cuHDChAmTJ0/u0KHDr3/964YBC2OsZ8+eQ4cOBQDt1di23b59+379+o0ZM+aOO+647bbbBgwY8MQTT2iJ+r6fmZl5xx13dOrUSW+IaDTq+37btm1vuOGGe+65Z86cOX369NGHbXZ29pAhQ7KzswEgkUhoB4mI3n//fSnl8uXLHcfJzMycM2fO3XffHQwGXdctKioaPnw4AGzcuHHFihXHSl7+cHRyoi19YE6bNk0p9dhjj5111lnZ2dktWrRQStm2rSskOk29bdu2rVu3xuPxcDhcUFDgeV5tbe1vf/vbl19+eeXKlb/4xS+CwaCUUuu+67q+72dnZyNiKpWyLEtXFuPx+HXXXbdjx44JEya0b9/+jjvucBwnGo1u2rQpJycnlUq1bNmySZMmhmFs2rTpo48+evzxx6+99lqlVNu2bR9++OFZs2b169fPdd1YLGbbtmmasVhM1zIBIN3CdFKQOT6dHPSVUqFQ6MEHH5w+ffpjjz3med6kSZMGDhzoOM61116bn5+vFfaaa66pq6ubPXt2MpnMy8srKCjo3bu3rprdf//9gwYN6tKly759+4YOHdq5c2ci6t+/f15eHmNMV/mVUpZlDRw48KyzziKisWPHplKpXbt2VVVVXXXVVeXl5UuXLkXEZDJ5zTXX9OjRQylVV1c3cuTIgQMHaldnxIgRe/bsicfjiDhkyJAePXpoA9itW7ef//znTZo0CQQCV1999TnnnNPw5Zwfjk5elo0oGAymUqkDBw5EIpGmTZvqArfjODp8106OjoMAwDCMjIwMrW7azWhYpNZVQ12hbvRyj15Qv9VERPF4XE93XVerLRFFIpFgMKgjWB2ypqt1+s1LXXfUxVEA0AXUQCCgIzVdsPwRPM6TmWXTPoYGOv1iKauvkWlTnnbmVP07N1jfm5c+IbC+u6Tht2nS1jntj2vlxQYEADrrkF4zHY3rI0pLOi3vhms2nHKyYDkOnUz0T8Rja/RU6WTAd7tjoxzkCTJwnJv+0EnNRnQyc5wnAuLRY76PeT1alifIwLFG/pjQw+nwXzL+L9MZ9E8lnUH/VNIZ9E8l/X9FkZIAyFENHQAAAABJRU5ErkJggg==" alt="CALIDRA">
+    </div>
+    <div class="cal-vdiv"></div>
+    <div class="cal-title-block">
+      <div class="cal-eyebrow">Herramienta de Ingeniería</div>
+      <div class="cal-tool-title">Seleccionador y Calculador<br>Sistema de Colección de Polvos</div>
+      <div class="cal-subtitle">Dimensionamiento de colectores de bolsas, ductos y válvulas rotatorias</div>
+      <div class="cal-credits">
+        <div class="cal-credits-area">Área Dirección Técnica</div>
+        <div class="cal-credits-name">Jesús Puentes García</div>
+      </div>
+    </div>
+    <div class="cal-badges">
+      <div class="cal-badge">Norma <span>EGC-100-24</span></div>
+      <div class="cal-badge">4,500 FPM · 4.3 CFM/ft²</div>
+    </div>
+  </div>
+</div>
+
+<!-- PANEL PROYECTO -->
+<div class="proy-bar">
+  <div class="proy-field"><span>Proyecto:</span><input id="inp_proy" placeholder="Nombre del proyecto…" oninput="updSub()"></div>
+  <div class="proy-field"><span>Planta / Ubicación:</span><input id="inp_planta" placeholder="Planta o ubicación…" oninput="updSub()"></div>
+  <div class="proy-field" style="min-width:140px"><span>Elaboró:</span><input id="inp_autor" placeholder="Nombre…" oninput="updSub()"></div>
+  <div class="proy-field" style="min-width:140px"><span>Fecha:</span><input type="date" id="inp_fecha" oninput="updSub()"></div>
+</div>
+<div class="sub" id="subBar"><span class="sub-norm">EGC-100-24</span> Criterio Calidra · 4,500 FPM · 4.3 CFM/ft² · Bolsa 6"Ø×10ft = 15.71 ft²</div>
+
+<div class="tabs">
+  <div class="tab active" onclick="T('calc')">① Cálculo</div>
+  <div class="tab" onclick="T('sistema')">② Sistema</div>
+  <div class="tab" onclick="T('ducto')">③ Ducto Convergente</div>
+  <div class="tab" onclick="T('pres')">④ Caída de Presión</div>
+  <div class="tab" onclick="T('valvula')">⑤ Válvula Rotatoria</div>
+</div>
+
+<!-- ══════ TAB 1: CÁLCULO ══════ -->
+<div class="tc active" id="tab-calc">
+  <div class="sl">Material</div>
+  <div class="mat-row" id="mRow"></div>
+  <div class="sl">Equipo</div>
+  <div class="eq-grid" id="eqGrid"></div>
+  <div id="pArea" style="display:none">
+    <div class="sl" id="pTitle">Parámetros</div>
+    <div class="ig2" id="pFields"></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <button class="bcalc" onclick="calcInd()">▶ CALCULAR</button>
+      <button class="badd" onclick="addSys()">＋ Al Sistema</button>
+    </div>
+  </div>
+  <div class="rp" id="rp1">
+    <div class="rh">RESULTADO</div>
+    <div class="rg" id="rg1"></div>
+    <div class="db"><h3>Fórmula Calidra EGC-100-24</h3><div id="steps1"></div></div>
+    <div class="db"><h3>Colector de bolsas (6"Ø × 10 ft)</h3>
+      <table class="dt"><thead><tr><th>Parámetro</th><th>Valor</th><th>Unidad</th><th>Nota</th></tr></thead><tbody id="bt1"></tbody></table></div>
+    <div class="db"><h3>Ducto (4,500 FPM)</h3>
+      <table class="dt"><thead><tr><th>Parámetro</th><th>Valor</th><th>Unidad</th><th>Nota</th></tr></thead><tbody id="dt1"></tbody></table></div>
+    <div class="cnote" id="cn1"></div>
+  </div>
+</div>
+
+<!-- ══════ TAB 2: SISTEMA ══════ -->
+<div class="tc" id="tab-sistema">
+  <div id="sys0" style="color:var(--muted);font-size:13px;padding:14px 0">Agregá equipos desde ① para armar el sistema.</div>
+  <div id="sysC" style="display:none">
+    <div class="ibox"><b>Colector común</b> = todos suman al mismo colector · <b>Ramal propio</b> = sub-colector que luego une al principal · <b>Independiente</b> = colector separado</div>
+    <div id="sList"></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:4px">
+      <button class="bcalc" onclick="calcSys()">▶ CALCULAR SISTEMA</button>
+      <button class="bexp" onclick="exportMemoria()" id="btnExport" style="display:none">⬇ DESCARGAR MEMORIA DE CÁLCULO</button>
+    </div>
+    <div class="rp" id="rp2">
+      <div id="printHeader">
+        <b id="ph_proy"></b><br>
+        <span id="ph_info"></span>
+      </div>
+      <div class="rh">SISTEMA COMPLETO</div>
+      <div class="rg" id="rg2"></div>
+      <div class="db"><h3>Caudales por equipo</h3>
+        <table class="dt"><thead><tr><th>#</th><th>Equipo</th><th>Material</th><th>CFM</th><th>m³/hr</th><th>Ducto ramal</th><th>Conexión</th></tr></thead><tbody id="sdt"></tbody></table></div>
+      <div class="db"><h3>Colector consolidado</h3>
+        <table class="dt"><thead><tr><th>Parámetro</th><th>Valor</th><th>Unidad</th><th>Nota</th></tr></thead><tbody id="stt"></tbody></table></div>
+      <div class="db" id="ramDiv" style="display:none"><h3>Sub-colectores por ramal</h3>
+        <table class="dt"><thead><tr><th>Ramal</th><th>Equipo</th><th>CFM</th><th>Bolsas</th><th>Ducto</th></tr></thead><tbody id="ramt"></tbody></table></div>
+      <div class="db"><h3>Criterio Calidra aplicado por equipo</h3>
+        <table class="dt"><thead><tr><th>#</th><th>Equipo</th><th>Fórmula aplicada</th><th>CFM resultante</th></tr></thead><tbody id="sformulas"></tbody></table></div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════ TAB 3: DUCTO CONVERGENTE ══════ -->
+<div class="tc" id="tab-ducto">
+  <div class="ibox"><b>Ducto convergente:</b> ingresá los ramales en orden de más lejano al colector. El caudal se acumula tramo a tramo y se calcula el diámetro requerido en cada sección a 4,500 FPM.</div>
+  <div id="convList"></div>
+  <button class="badd" onclick="addConv()" style="margin-bottom:10px">＋ Agregar ramal</button>
+  <button class="bcalc" onclick="calcConv()">▶ CALCULAR</button>
+  <div class="rp" id="rp3">
+    <div class="rh">DUCTO CONVERGENTE</div>
+    <div class="db"><h3>Diámetro por tramo</h3>
+      <table class="dt"><thead><tr><th>Tramo</th><th>Ramales acumulados</th><th>CFM acum.</th><th>m³/hr</th><th>Ø ducto</th><th>Vel. real (FPM)</th></tr></thead><tbody id="convT"></tbody></table></div>
+    <div class="db"><h3>Ducto principal → colector</h3><div id="convF"></div></div>
+  </div>
+</div>
+
+<!-- ══════ TAB 4: CAÍDA DE PRESIÓN ══════ -->
+<div class="tc" id="tab-pres">
+  <div class="ibox">
+    Módulo opcional de pérdida de presión en el sistema de ductos. Calculá la presión estática total para seleccionar correctamente el ventilador.<br>
+    <b>Método:</b> Darcy-Weisbach para tramos rectos + coeficientes K para accesorios (codos, tés, transiciones, entradas).
+  </div>
+
+  <!-- TOGGLE activar módulo -->
+  <div class="tog-wrap">
+    <label class="tog"><input type="checkbox" id="togPres" onchange="togglePres()"><span class="tog-sl"></span></label>
+    <span class="tog-label">Activar cálculo de caída de presión en ductos</span>
+    <span style="font-size:10px;color:var(--A4);margin-left:6px">(opcional)</span>
+  </div>
+
+  <div id="presPanel" style="display:none">
+    <!-- Datos generales del ducto -->
+    <div class="pres-panel" style="margin-bottom:12px">
+      <h4>Datos del sistema</h4>
+      <div class="ig2">
+        <div class="ig"><label>CFM total del sistema</label><input type="number" id="pr_cfm" value="2000" step="50" oninput="autoPresCalc()"></div>
+        <div class="ig"><label>Diámetro ducto principal (pulg)</label><input type="number" id="pr_diam" value="10" step="0.5" oninput="autoPresCalc()"></div>
+        <div class="ig"><label>Temperatura (°C)</label><input type="number" id="pr_temp" value="25" step="1" oninput="autoPresCalc()"></div>
+        <div class="ig"><label>Altitud (m s.n.m.)</label><input type="number" id="pr_alt" value="650" step="50" oninput="autoPresCalc()"></div>
+      </div>
+      <div style="margin-top:8px;padding:7px 10px;background:var(--bg4);border-radius:var(--rad2);font-family:var(--mono);font-size:11px;color:var(--muted2)" id="pr_basicInfo">—</div>
+    </div>
+
+    <!-- TRAMOS -->
+    <div class="sl">Tramos del ducto</div>
+    <div id="tramList"></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin:8px 0">
+      <button class="badd" onclick="addTram('recto')">＋ Tramo recto</button>
+      <button class="badd" style="border-color:var(--A3);color:var(--A3)" onclick="addTram('codo90')">＋ Codo 90°</button>
+      <button class="badd" style="border-color:var(--A3);color:var(--A3)" onclick="addTram('codo45')">＋ Codo 45°</button>
+      <button class="badd" style="border-color:var(--A3);color:var(--A3)" onclick="addTram('te')">＋ Tee</button>
+      <button class="badd" style="border-color:var(--W);color:var(--W)" onclick="addTram('entrada')">＋ Entrada campana</button>
+      <button class="badd" style="border-color:var(--W);color:var(--W)" onclick="addTram('trans_exp')">＋ Transición expansión</button>
+      <button class="badd" style="border-color:var(--W);color:var(--W)" onclick="addTram('trans_con')">＋ Transición contracción</button>
+      <button class="badd" style="border-color:var(--A4);color:var(--A4)" onclick="addTram('colector_filtro')">＋ Filtro colector</button>
+    </div>
+    <button class="bcalc" onclick="calcPres()">▶ CALCULAR PRESIÓN TOTAL</button>
+
+    <div class="rp" id="rpP">
+      <div class="rh">CAÍDA DE PRESIÓN TOTAL</div>
+      <div class="rg" id="rgP"></div>
+      <div class="db"><h3>Desglose por componente</h3>
+        <table class="dt"><thead><tr><th>Componente</th><th>Cant.</th><th>K / f·L/D</th><th>VP (in.wg)</th><th>ΔP unit. (in.wg)</th><th>ΔP total (in.wg)</th></tr></thead><tbody id="presTB"></tbody></table></div>
+      <div class="db"><h3>Selección de ventilador</h3>
+        <table class="dt"><thead><tr><th>Parámetro</th><th>Valor</th><th>Unidad</th><th>Nota</th></tr></thead><tbody id="ventTB"></tbody></table></div>
+      <div class="cnote" id="presCN"></div>
+    </div>
+  </div>
+  <div id="presOff" style="padding:30px 0;text-align:center;color:var(--muted);font-size:13px">
+    Activá el módulo con el toggle de arriba para calcular la caída de presión en ductos.
+  </div>
+</div>
+
+<!-- ══════ TAB 5: VÁLVULA ROTATORIA ══════ -->
+<div class="tc" id="tab-valvula">
+  <div class="sl">Material</div>
+  <div class="mat-row" id="vmRow"></div>
+  <div class="sl">Parámetros</div>
+  <div class="ig2">
+    <div class="ig"><label>Flujo (t/h)</label><input type="number" id="v_tph" value="60" step="5"></div>
+    <div class="ig"><label>Densidad (t/m³)</label><input type="number" id="v_den" value="0.7" step="0.05"></div>
+    <div class="ig"><label>Brida cuadrada (pulg)</label>
+      <select id="v_sz"><option value="10">10"×10"</option><option value="12">12"×12"</option><option value="14" selected>14"×14" ← spec</option><option value="16">16"×16"</option></select></div>
+    <div class="ig"><label>Álabes</label>
+      <select id="v_al"><option value="6">6</option><option value="8" selected>8 ← spec</option><option value="10">10</option></select></div>
+    <div class="ig"><label>Eficiencia vol. (%)</label><input type="number" id="v_ef" value="75" step="1"></div>
+    <div class="ig"><label>Temperatura (°C)</label><input type="number" id="v_tm" value="50" step="5"></div>
+    <div class="ig"><label>Transmisión</label>
+      <select id="v_tr"><option value="directo" selected>Acoplamiento directo ← spec</option><option value="banda">Banda (no recomendado)</option><option value="cadena">Cadena (no recomendado)</option></select></div>
+    <div class="ig"><label>ΔP (mbar)</label><input type="number" id="v_pr" value="30" step="5"></div>
+  </div>
+  <button class="bcalc" onclick="calcVlv()">▶ CALCULAR VÁLVULA</button>
+  <div class="rp" id="rpV">
+    <div class="rh">VÁLVULA ROTATORIA</div>
+    <div class="rg" id="rgV"></div>
+    <div class="db"><h3>Cálculo detallado</h3>
+      <table class="dt"><thead><tr><th>Parámetro</th><th>Valor</th><th>Unidad</th><th>Nota</th></tr></thead><tbody id="vtb"></tbody></table></div>
+    <div id="vnote"></div>
+  </div>
+</div>
+
+<!-- MODAL MEMORIA -->
+<div class="modal" id="memModal">
+  <div class="mbox" style="width:min(500px,96vw)">
+    <h2>⬇ DESCARGAR MEMORIA DE CÁLCULO</h2>
+    <p style="font-size:12px;color:var(--muted2);margin-bottom:14px">Elegí el formato de descarga. El archivo incluye: datos del proyecto, todos los equipos con sus fórmulas Calidra, colector consolidado, ductos y caída de presión (si está activa).</p>
+    <div style="display:flex;flex-direction:column;gap:8px;margin-bottom:16px">
+      <button class="bcalc" style="background:var(--A2);width:100%;text-align:left;padding:12px 16px" onclick="exportHTML()">
+        📄 &nbsp;Descargar HTML — abre en cualquier navegador, se puede imprimir como PDF
+      </button>
+      <button class="bcalc" style="background:var(--W);width:100%;text-align:left;padding:12px 16px" onclick="window.print();closeModal('memModal')">
+        🖨 &nbsp;Imprimir / Guardar como PDF — usa el diálogo de impresión del navegador
+      </button>
+    </div>
+    <button class="bclose" onclick="closeModal('memModal')" style="width:100%">Cancelar</button>
+  </div>
+</div>
+
+<script>
+// ══════════════ CONSTANTES ══════════════
+const FILTR=4.3, FPM_D=4500;
+const BOLSA_A=Math.PI*(6/12)*10; // π × D(ft) × L = 15.708 ft²
+const OVER=1.20;
+const IEC=[0.18,0.25,0.37,0.55,0.75,1.1,1.5,2.2,3.0,4.0,5.5,7.5,11,15,18.5,22,30,37,45,55];
+
+// ══════════════ MATERIALES ══════════════
+const MATS={cv:{n:'Cal Viva (CaO)',den:0.80},ch:{n:'Cal Hidratada',den:0.50},
+  cc:{n:'Carbonato CaCO₃',den:1.10},cl:{n:'Piedra Caliza',den:1.50},ot:{n:'Otro',den:0.80}};
+let aM='cv', aVM='cv';
+
+// ══════════════ EQUIPOS — fórmulas exactas EGC-100-24 ══════════════
+const EQ={
+  quebradora:{i:'🪨',n:'Quebradora Primaria/Secundaria',cat:'Trituración',
+    params:[{id:'tph',l:'Capacidad (t/h)',v:100},{id:'finos_pct',l:'% finos aproximado',v:20}],
+    cfm:p=>Math.max(1500,Math.min(2000,1500+(p.finos_pct/100)*500)),
+    nota:'EGC-100-24: 1,500–2,000 CFM según cantidad de finos. Punto succión en descarga.',
+    dev:p=>`1500 + (${p.finos_pct}%/100)×500 = clamp(1500–2000) = ${Math.max(1500,Math.min(2000,1500+(p.finos_pct/100)*500)).toFixed(0)} CFM`},
+
+  trituradora:{i:'⚙️',n:'Trituradora Alta Velocidad',cat:'Trituración',
+    params:[{id:'tph',l:'Capacidad (t/h)',v:100},{id:'finos_pct',l:'% finos (<200 mesh)',v:30}],
+    cfm:p=>Math.max(500,Math.min(1500,500+(p.finos_pct/100)*1000)),
+    nota:'EGC-100-24: 500–1,500 CFM según cantidad de finos.',
+    dev:p=>`500 + (${p.finos_pct}%/100)×1000 = clamp(500–1500) = ${Math.max(500,Math.min(1500,500+(p.finos_pct/100)*1000)).toFixed(0)} CFM`},
+
+  criba:{i:'📐',n:'Criba Vibratoria',cat:'Trituración',
+    params:[{id:'area',l:'Área criba (ft²)',v:70}],
+    cfm:p=>Math.min(p.area*18, 2500),
+    nota:'EGC-100-24: 16–20 CFM/ft². Máximo 2,500 CFM.',
+    dev:p=>`${p.area} ft² × 18 CFM/ft² = ${(p.area*18).toFixed(0)} → cap. 2,500 CFM`},
+
+  tolva_mec:{i:'🗂️',n:'Tolva/Silo — Llenado Mecánico',cat:'Almacenamiento',
+    params:[{id:'tph',l:'Capacidad (t/h)',v:100},{id:'den_eq',l:'Densidad (t/m³)',v:0.8},{id:'cfm_fluid',l:'CFM fluidizadores',v:0}],
+    cfm:p=>Math.max(300,(p.tph/p.den_eq+p.cfm_fluid)*10),
+    nota:'EGC-100-24: (TPH/dens + CFM_fluid)×10. Mínimo 300 CFM.',
+    dev:p=>`(${p.tph}/${p.den_eq}+${p.cfm_fluid})×10 = ${Math.max(300,(p.tph/p.den_eq+p.cfm_fluid)*10).toFixed(0)} CFM`},
+
+  tolva_neu:{i:'💨',n:'Tolva/Silo — Transporte Neumático',cat:'Almacenamiento',
+    params:[{id:'cfm_neu',l:'CFM transporte neumático',v:500},{id:'cfm_fluid',l:'CFM fluidizadores',v:0}],
+    cfm:p=>(p.cfm_neu+p.cfm_fluid)*1.5,
+    nota:'EGC-100-24: (CFM_neumático + CFM_fluid) × 1.5',
+    dev:p=>`(${p.cfm_neu}+${p.cfm_fluid})×1.5 = ${((p.cfm_neu+p.cfm_fluid)*1.5).toFixed(0)} CFM`},
+
+  silo_fluid:{i:'🏗️',n:'Fluidización de Silo',cat:'Almacenamiento',
+    params:[{id:'cfm_fluid',l:'CFM fluidizadores',v:200},{id:'psi',l:'Presión (PSI)',v:10}],
+    cfm:p=>p.psi<14?p.cfm_fluid*1.5:p.cfm_fluid*2.0,
+    nota:'EGC-100-24: <14 PSI → ×1.5 · ≥14 PSI → ×2.0',
+    dev:p=>`${p.cfm_fluid}×${p.psi<14?'1.5':'2.0'} = ${(p.psi<14?p.cfm_fluid*1.5:p.cfm_fluid*2).toFixed(0)} CFM`},
+
+  enrejado:{i:'⬛',n:'Caída por Enrejado / Grizzly',cat:'Transferencia',
+    params:[{id:'tph',l:'Capacidad (t/h)',v:200},{id:'den_eq',l:'Densidad (t/m³)',v:1.5},{id:'cfm_fluid',l:'CFM fluidizadores',v:0}],
+    cfm:p=>Math.max(300,(p.tph/p.den_eq+p.cfm_fluid)*10),
+    nota:'EGC-100-24: (TPH/dens + CFM_fluid)×10. Mínimo 300 CFM.',
+    dev:p=>`(${p.tph}/${p.den_eq}+${p.cfm_fluid})×10 = ${Math.max(300,(p.tph/p.den_eq+p.cfm_fluid)*10).toFixed(0)} CFM`},
+
+  banda_lenta:{i:'➡️',n:'Banda — v < 1 m/s (< 197 pie/min)',cat:'Transporte',
+    params:[{id:'tph',l:'Capacidad (t/h)',v:150},{id:'den_eq',l:'Densidad (t/m³)',v:0.8}],
+    cfm:p=>Math.max(500,(p.tph/p.den_eq)*10),
+    nota:'EGC-100-24: (TPH/dens)×10. Mínimo 500 CFM.',
+    dev:p=>`(${p.tph}/${p.den_eq})×10 = ${Math.max(500,(p.tph/p.den_eq)*10).toFixed(0)} CFM`},
+
+  banda_rapida:{i:'⚡',n:'Banda — v > 1 m/s (> 197 pie/min)',cat:'Transporte',
+    params:[{id:'tph',l:'Capacidad (t/h)',v:150},{id:'den_eq',l:'Densidad (t/m³)',v:0.8}],
+    cfm:p=>Math.max(500,(p.tph/p.den_eq)*15),
+    nota:'EGC-100-24: (TPH/dens)×15. Mínimo 500 CFM.',
+    dev:p=>`(${p.tph}/${p.den_eq})×15 = ${Math.max(500,(p.tph/p.den_eq)*15).toFixed(0)} CFM`},
+
+  elevador:{i:'🔼',n:'Elevador de Cangilones',cat:'Transporte',
+    params:[{id:'tph',l:'Capacidad (t/h)',v:100},{id:'den_eq',l:'Densidad (t/m³)',v:0.8}],
+    cfm:p=>Math.max(500,((p.tph/p.den_eq/1.7)+200)*2),
+    nota:'EGC-100-24: ((TPH/dens/1.7)+200)×2. Mínimo 500 CFM.',
+    dev:p=>`((${p.tph}/${p.den_eq}/1.7)+200)×2 = ${Math.max(500,((p.tph/p.den_eq/1.7)+200)*2).toFixed(0)} CFM`},
+
+  helicoidal:{i:'🌀',n:'Transportador Helicoidal',cat:'Transporte',
+    params:[{id:'tph',l:'Capacidad (t/h)',v:80},{id:'den_eq',l:'Densidad (t/m³)',v:0.8}],
+    cfm:p=>Math.max(300,(p.tph/p.den_eq)*10),
+    nota:'EGC-100-24: Equipo cerrado — ventilación solo en descarga. (TPH/dens)×10, mín 300.',
+    dev:p=>`(${p.tph}/${p.den_eq})×10 = ${Math.max(300,(p.tph/p.den_eq)*10).toFixed(0)} CFM (solo punto final)`},
+
+  cadena:{i:'⛓️',n:'Transportador Cadena (Rastra)',cat:'Transporte',
+    params:[{id:'tph',l:'Capacidad (t/h)',v:100},{id:'den_eq',l:'Densidad (t/m³)',v:0.8}],
+    cfm:p=>Math.max(300,(p.tph/p.den_eq)*10),
+    nota:'EGC-100-24: Aire desplazado en punto de descarga.',
+    dev:p=>`(${p.tph}/${p.den_eq})×10 = ${Math.max(300,(p.tph/p.den_eq)*10).toFixed(0)} CFM`},
+
+  vibrante_t:{i:'📳',n:'Transportador Vibrante',cat:'Transporte',
+    params:[{id:'tph',l:'Capacidad (t/h)',v:100},{id:'den_eq',l:'Densidad (t/m³)',v:0.8}],
+    cfm:p=>Math.max(300,(p.tph/p.den_eq)*10),
+    nota:'EGC-100-24: Aire desplazado en punto de descarga.',
+    dev:p=>`(${p.tph}/${p.den_eq})×10 = ${Math.max(300,(p.tph/p.den_eq)*10).toFixed(0)} CFM`},
+
+  alim_vib:{i:'📡',n:'Alimentador Vibrante',cat:'Alimentación',
+    params:[{id:'tph',l:'Capacidad (t/h)',v:150},{id:'den_eq',l:'Densidad (t/m³)',v:0.8}],
+    cfm:p=>Math.max(300,(p.tph/p.den_eq)*10),
+    nota:'EGC-100-24: (TPH/dens)×10, mín 300.',
+    dev:p=>`(${p.tph}/${p.den_eq})×10 = ${Math.max(300,(p.tph/p.den_eq)*10).toFixed(0)} CFM`},
+
+  alim_grizzly:{i:'🎯',n:'Alimentador Grizzly',cat:'Alimentación',
+    params:[{id:'tph',l:'Capacidad (t/h)',v:300},{id:'den_eq',l:'Densidad (t/m³)',v:1.5}],
+    cfm:p=>Math.max(300,(p.tph/p.den_eq)*10),
+    nota:'EGC-100-24: (TPH/dens)×10, mín 300.',
+    dev:p=>`(${p.tph}/${p.den_eq})×10 = ${Math.max(300,(p.tph/p.den_eq)*10).toFixed(0)} CFM`},
+
+  envasadora:{i:'📦',n:'Envasadora Rotatoria',cat:'Envasado',
+    params:[{id:'bocas',l:'Nº de bocas',v:6},{id:'con_banda',l:'¿Banda limpieza? (1=sí)',v:1}],
+    cfm:p=>{const m=(p.bocas*1000)+500+(p.con_banda?1500:0);return m/60*35.3147;},
+    nota:'EGC-100-24: 1,000 m³/hr×bocas + 500 m³/hr alimentación + 1,500 m³/hr banda.',
+    dev:p=>{const m=(p.bocas*1000)+500+(p.con_banda?1500:0);return`${p.bocas}×1000+500${p.con_banda?'+1500':''}=${m} m³/hr = ${(m/60*35.3147).toFixed(0)} CFM`;}},
+
+  manga:{i:'🔻',n:'Manga Telescópica — Carga Granel',cat:'Envasado',
+    params:[{id:'tph',l:'Capacidad (t/h)',v:60},{id:'den_eq',l:'Densidad (t/m³)',v:0.8}],
+    cfm:p=>Math.max(800,Math.min(1200,(p.tph/p.den_eq)*10)),
+    nota:'EGC-100-24: Manga retráctil con filtro integrado. Clamp 800–1,200 CFM.',
+    dev:p=>`clamp(800–1200, (${p.tph}/${p.den_eq})×10) = ${Math.max(800,Math.min(1200,(p.tph/p.den_eq)*10)).toFixed(0)} CFM`},
+};
+
+// ══════════════ STATE ══════════════
+let aEQ=null, sysItems=[], convCnt=0, tramCnt=0, _lc={};
+
+// ══════════════ HELPERS ══════════════
+const c2h=c=>c/35.3147*60;
+const fpm2ms=f=>f*0.00508;
+function ductCalc(cfm){
+  const af=cfm/FPM_D,di=Math.sqrt(af*4/Math.PI)*12;
+  const dir=Math.ceil(di*2)/2,dmm=Math.round(dir*25.4/25)*25;
+  return{af,di,dir,dmm,vr:cfm/(Math.PI*(dir/24)**2)};
+}
+function nextIEC(kw){return IEC.find(m=>m>=kw*1.25)||IEC[IEC.length-1];}
+function denAuto(m){return MATS[m]?.den||0.8;}
+
+// ══════════════ PROYECTO ══════════════
+function updSub(){
+  const p=document.getElementById('inp_proy').value;
+  const pl=document.getElementById('inp_planta').value;
+  const a=document.getElementById('inp_autor').value;
+  const f=document.getElementById('inp_fecha').value;
+  let pts=['EGC-100-24','Criterio Calidra','4,500 FPM','4.3 CFM/ft²'];
+  if(p)pts.unshift('📁 '+p);
+  if(pl)pts.push('📍 '+pl);
+  if(a)pts.push('✍ '+a);
+  if(f)pts.push(f);
+  document.getElementById('subBar').textContent=pts.join(' · ');
+}
+function getProy(){return{
+  proy:document.getElementById('inp_proy').value||'—',
+  planta:document.getElementById('inp_planta').value||'—',
+  autor:document.getElementById('inp_autor').value||'—',
+  fecha:document.getElementById('inp_fecha').value||'—',
+};}
+
+// ══════════════ INIT ══════════════
+function initMats(){
+  ['mRow','vmRow'].forEach((id,ii)=>{
+    document.getElementById(id).innerHTML=Object.entries(MATS).map(([k,m])=>
+      `<button class="mb${(ii?aVM:aM)===k?' on':''}" onclick="setM('${k}','${id}')">${m.n}</button>`).join('');
+  });
+}
+function setM(k,rid){
+  if(rid==='mRow')aM=k;else aVM=k;
+  document.querySelectorAll(`#${rid} .mb`).forEach(b=>b.classList.remove('on'));
+  document.querySelector(`#${rid} .mb[onclick*="'${k}'"]`).classList.add('on');
+  if(aEQ&&rid==='mRow')autoFillDen();
+}
+function autoFillDen(){
+  EQ[aEQ].params.filter(p=>p.id==='den_eq').forEach(p=>{
+    const el=document.getElementById('p_'+p.id);if(el)el.value=denAuto(aM);});
+}
+function initEQ(){
+  const cats=[...new Set(Object.values(EQ).map(e=>e.cat))];
+  let h='';
+  cats.forEach(c=>{Object.entries(EQ).filter(([,e])=>e.cat===c).forEach(([k,e])=>{
+    h+=`<div class="eb${aEQ===k?' on':''}" id="eb_${k}" onclick="selEQ('${k}')">
+      <div class="ei">${e.i}</div><div class="en">${e.n}</div><div class="ec">${c}</div></div>`;
+  });});
+  document.getElementById('eqGrid').innerHTML=h;
+}
+function selEQ(k){
+  aEQ=k;
+  document.querySelectorAll('.eb').forEach(b=>b.classList.remove('on'));
+  document.getElementById('eb_'+k).classList.add('on');
+  const eq=EQ[k];
+  document.getElementById('pTitle').textContent=eq.n;
+  document.getElementById('pFields').innerHTML=eq.params.map(p=>
+    `<div class="ig"><label>${p.l}</label><input type="number" id="p_${p.id}" value="${p.id==='den_eq'?denAuto(aM):p.v}" step="any"></div>`).join('');
+  document.getElementById('pArea').style.display='block';
+  document.getElementById('rp1').classList.remove('vis');
+}
+function getP(){
+  if(!aEQ)return null;
+  const p={};EQ[aEQ].params.forEach(pr=>{p[pr.id]=parseFloat(document.getElementById('p_'+pr.id).value)||0;});
+  return p;
+}
+
+// ══════════════ CALC INDIVIDUAL ══════════════
+function calcInd(){
+  if(!aEQ){alert('Selecciona un equipo');return;}
+  const p=getP();const cfm=EQ[aEQ].cfm(p);
+  renderRes(cfm,aEQ,p,'rp1','rg1','steps1','bt1','dt1','cn1');
+  _lc={cfm,cfm_v:cfm*OVER,eq:aEQ,p};
+}
+function renderRes(cfm,eqk,p,rpId,rgId,stId,btId,dtId,cnId){
+  const eq=EQ[eqk];
+  const cfm_v=cfm*OVER,area=cfm/FILTR,nb=Math.ceil(area/BOLSA_A),ar=nb*BOLSA_A,rr=cfm/ar;
+  const dc=ductCalc(cfm_v);
+  document.getElementById(rgId).innerHTML=[
+    {l:'CFM proceso',v:cfm.toFixed(0),u:'CFM',cl:'ca'},
+    {l:'m³/hr',v:c2h(cfm).toFixed(0),u:'m³/hr',cl:'ca'},
+    {l:'Bolsas colector',v:nb,u:'bolsas 6"×10ft',cl:'ca2'},
+    {l:'CFM ventilador',v:cfm_v.toFixed(0),u:'+20%',cl:'cw'},
+    {l:'Ø ducto',v:dc.dir+'"',u:dc.dmm+' mm',cl:'ca3'},
+  ].map(c=>`<div class="rc"><div class="rl">${c.l}</div><div class="rv ${c.cl}">${c.v}</div><div class="ru">${c.u}</div></div>`).join('');
+  document.getElementById(stId).innerHTML=[
+    {d:'Equipo',v:eq.n},{d:'Material',v:MATS[aM].n},{d:'Norma',v:'EGC-100-24 · Criterio Calidra'},
+    {d:'Fórmula',v:eq.nota},
+    {d:'Desarrollo',v:eq.dev(p),hi:true},{d:'CFM proceso',v:cfm.toFixed(0)+' CFM = '+c2h(cfm).toFixed(0)+' m³/hr',hi:true},
+  ].map(s=>`<div class="step${s.hi?' hi':''}"><span>${s.d}</span><span style="max-width:60%;text-align:right">${s.v}</span></div>`).join('');
+  document.getElementById(btId).innerHTML=`
+    <tr><td>Área/bolsa (6"Ø×10ft)</td><td>${BOLSA_A.toFixed(3)}</td><td>ft²</td><td>π × (6/12) × 10</td></tr>
+    <tr><td>Rel. filtración Calidra</td><td>${FILTR}</td><td>CFM/ft²</td><td>EGC-100-24</td></tr>
+    <tr><td>Área filtrante req.</td><td class="ca">${area.toFixed(1)}</td><td>ft²</td><td>CFM÷${FILTR}</td></tr>
+    <tr><td>Bolsas requeridas</td><td class="ca2">${nb}</td><td>bolsas</td><td>↑redondeado</td></tr>
+    <tr><td>Área real instalada</td><td>${ar.toFixed(1)}</td><td>ft²</td><td>${nb}×${BOLSA_A.toFixed(3)}</td></tr>
+    <tr><td>Rel. real</td><td>${rr.toFixed(2)}</td><td>CFM/ft²</td><td>≤${FILTR} ✓</td></tr>
+    <tr><td>CFM ventilador (+20%)</td><td class="cw">${cfm_v.toFixed(0)}</td><td>CFM</td><td>${c2h(cfm_v).toFixed(0)} m³/hr</td></tr>`;
+  document.getElementById(dtId).innerHTML=`
+    <tr><td>Vel. diseño</td><td>${FPM_D.toLocaleString()}</td><td>FPM</td><td>${fpm2ms(FPM_D).toFixed(1)} m/s</td></tr>
+    <tr><td>Área ducto req.</td><td>${dc.af.toFixed(4)}</td><td>ft²</td><td>CFM_v÷FPM</td></tr>
+    <tr><td>Ø calculado</td><td>${dc.di.toFixed(2)}</td><td>in</td><td>—</td></tr>
+    <tr><td class="ca3">Ø comercial</td><td class="ca3">${dc.dir}"</td><td>pulg</td><td>${dc.dmm} mm</td></tr>
+    <tr><td>Vel. real</td><td>${dc.vr.toFixed(0)}</td><td>FPM</td><td>${fpm2ms(dc.vr).toFixed(1)} m/s</td></tr>`;
+  if(cnId)document.getElementById(cnId).textContent=eq.nota;
+  document.getElementById(rpId).classList.add('vis');
+  document.getElementById(rpId).scrollIntoView({behavior:'smooth',block:'nearest'});
+}
+
+// ══════════════ SISTEMA ══════════════
+function addSys(){
+  if(!aEQ){alert('Calcula primero un equipo');return;}
+  const p=getP();const cfm=EQ[aEQ].cfm(p);const dc=ductCalc(cfm*OVER);
+  sysItems.push({k:aEQ,p,cfm,dtxt:dc.dir+'" ('+dc.dmm+'mm)',junc:'comun',mat:aM});
+  renderSys();T('sistema');
+}
+function renderSys(){
+  const has=sysItems.length>0;
+  document.getElementById('sys0').style.display=has?'none':'block';
+  document.getElementById('sysC').style.display=has?'block':'none';
+  document.getElementById('btnExport').style.display=has?'inline-block':'none';
+  document.getElementById('sList').innerHTML=sysItems.map((it,i)=>`
+    <div class="si">
+      <div class="si-top">
+        <span>${EQ[it.k].i} <b>${EQ[it.k].n}</b></span>
+        <span class="badge ca">${it.cfm.toFixed(0)} CFM</span>
+        <span class="badge" style="color:var(--muted2)">${MATS[it.mat].n}</span>
+        <span class="badge ca3">${it.dtxt}</span>
+        <button class="bdel" onclick="delSys(${i})">✕</button>
+      </div>
+      <div class="jrow">
+        ${['comun','ramal','indep'].map(j=>`<button class="jb${it.junc===j?' on':''}" onclick="setJ(${i},'${j}')">${j==='comun'?'Colector común':j==='ramal'?'Ramal propio':'Independiente'}</button>`).join('')}
+      </div>
+    </div>`).join('');
+}
+function setJ(i,j){sysItems[i].junc=j;renderSys();}
+function delSys(i){sysItems.splice(i,1);renderSys();document.getElementById('rp2').classList.remove('vis');}
+
+function calcSys(){
+  if(!sysItems.length){alert('Agrega equipos');return;}
+  const comun=sysItems.filter(x=>x.junc==='comun');
+  const ramales=sysItems.filter(x=>x.junc==='ramal');
+  const indep=sysItems.filter(x=>x.junc==='indep');
+  const tcfm=comun.reduce((a,b)=>a+b.cfm,0)+ramales.reduce((a,b)=>a+b.cfm,0);
+  const vcfm=tcfm*OVER,area=tcfm/FILTR,nb=Math.ceil(area/BOLSA_A),ar=nb*BOLSA_A;
+  const dc=ductCalc(vcfm);
+
+  document.getElementById('rg2').innerHTML=[
+    {l:'CFM total',v:tcfm.toFixed(0),u:'CFM',cl:'ca'},
+    {l:'m³/hr total',v:c2h(tcfm).toFixed(0),u:'m³/hr',cl:'ca'},
+    {l:'Bolsas colector',v:nb,u:'bolsas 6"×10ft',cl:'ca2'},
+    {l:'CFM ventilador',v:vcfm.toFixed(0),u:'+20%',cl:'cw'},
+    {l:'Ø ducto principal',v:dc.dir+'"',u:dc.dmm+' mm',cl:'ca3'},
+  ].map(c=>`<div class="rc"><div class="rl">${c.l}</div><div class="rv ${c.cl}">${c.v}</div><div class="ru">${c.u}</div></div>`).join('');
+
+  document.getElementById('sdt').innerHTML=sysItems.map((it,i)=>`
+    <tr><td>${i+1}</td><td>${EQ[it.k].i} ${EQ[it.k].n}</td>
+    <td>${MATS[it.mat].n}</td>
+    <td class="ca">${it.cfm.toFixed(0)}</td><td>${c2h(it.cfm).toFixed(0)}</td>
+    <td class="ca3">${it.dtxt}</td>
+    <td style="color:${it.junc==='comun'?'var(--A2)':it.junc==='ramal'?'var(--A3)':'var(--muted)'}">${it.junc==='comun'?'Colector común':it.junc==='ramal'?'Ramal propio':'Independiente'}</td></tr>`).join('');
+
+  document.getElementById('stt').innerHTML=`
+    <tr><td>Equipos colector común</td><td class="ca">${comun.length}</td><td>equipos</td><td>${comun.reduce((a,b)=>a+b.cfm,0).toFixed(0)} CFM</td></tr>
+    <tr><td>Equipos en ramales</td><td>${ramales.length}</td><td>equipos</td><td>${ramales.reduce((a,b)=>a+b.cfm,0).toFixed(0)} CFM</td></tr>
+    <tr><td>CFM total</td><td class="ca">${tcfm.toFixed(0)}</td><td>CFM</td><td>${c2h(tcfm).toFixed(0)} m³/hr</td></tr>
+    <tr><td>Área filtrante req.</td><td>${area.toFixed(1)}</td><td>ft²</td><td>÷${FILTR}</td></tr>
+    <tr><td>Bolsas totales</td><td class="ca2">${nb}</td><td>bolsas 6"×10ft</td><td>—</td></tr>
+    <tr><td>Área real</td><td>${ar.toFixed(1)}</td><td>ft²</td><td>${nb}×${BOLSA_A.toFixed(3)}</td></tr>
+    <tr><td>CFM ventilador (+20%)</td><td class="cw">${vcfm.toFixed(0)}</td><td>CFM</td><td>${c2h(vcfm).toFixed(0)} m³/hr</td></tr>
+    <tr><td>Ø ducto principal</td><td class="ca3">${dc.dir}"</td><td>pulg</td><td>${dc.dmm} mm</td></tr>
+    ${indep.length?`<tr><td style="color:var(--W)">⚠ Equipos independientes (no suman)</td><td class="cw">${indep.length}</td><td>equipos</td><td>Colectores separados</td></tr>`:''}`;
+
+  document.getElementById('sformulas').innerHTML=sysItems.map((it,i)=>
+    `<tr><td>${i+1}</td><td>${EQ[it.k].i} ${EQ[it.k].n}</td>
+    <td style="font-size:10px;max-width:300px">${EQ[it.k].nota}</td>
+    <td class="ca">${it.cfm.toFixed(0)} CFM</td></tr>`).join('');
+
+  if(ramales.length){
+    document.getElementById('ramDiv').style.display='block';
+    document.getElementById('ramt').innerHTML=ramales.map((it,i)=>{
+      const nb2=Math.ceil(it.cfm/FILTR/BOLSA_A);const dc2=ductCalc(it.cfm*OVER);
+      return`<tr><td>R${i+1}</td><td>${EQ[it.k].i} ${EQ[it.k].n}</td>
+      <td class="ca">${it.cfm.toFixed(0)}</td><td class="ca2">${nb2}</td><td class="ca3">${dc2.dir}" (${dc2.dmm}mm)</td></tr>`;
+    }).join('');
+  }
+
+  // auto-fill presión
+  if(document.getElementById('togPres').checked){
+    document.getElementById('pr_cfm').value=vcfm.toFixed(0);
+    document.getElementById('pr_diam').value=dc.dir;
+    autoPresCalc();
+  }
+
+  document.getElementById('rp2').classList.add('vis');
+  // update print header
+  const pr=getProy();
+  document.getElementById('ph_proy').textContent='PROYECTO: '+pr.proy+' | PLANTA: '+pr.planta;
+  document.getElementById('ph_info').textContent='Elaboró: '+pr.autor+' | Fecha: '+pr.fecha+' | EGC-100-24 Criterio Calidra';
+  document.getElementById('rp2').scrollIntoView({behavior:'smooth',block:'nearest'});
+}
+
+// ══════════════ DUCTO CONVERGENTE ══════════════
+function addConv(){
+  convCnt++;
+  const d=document.createElement('div');d.className='conv-item';d.id='ci_'+convCnt;
+  d.innerHTML=`<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+    <span style="font-size:11px;font-weight:600;color:var(--A3)">Ramal ${convCnt}</span>
+    <button class="bdel" onclick="document.getElementById('ci_${convCnt}').remove()">✕</button></div>
+    <div class="ig2">
+      <div class="ig"><label>Nombre / Equipo</label><input id="cn_${convCnt}" value="Ramal ${convCnt}"></div>
+      <div class="ig"><label>CFM de este ramal</label><input type="number" id="cc_${convCnt}" value="500" step="10"></div>
+    </div>`;
+  document.getElementById('convList').appendChild(d);
+}
+function calcConv(){
+  const items=[];
+  document.querySelectorAll('.conv-item').forEach(el=>{
+    const id=el.id.replace('ci_','');
+    const nm=document.getElementById('cn_'+id)?.value||'R'+id;
+    const cfm=parseFloat(document.getElementById('cc_'+id)?.value)||0;
+    if(cfm>0)items.push({nm,cfm});
+  });
+  if(!items.length){alert('Agrega ramales');return;}
+  let acum=0,rows='';
+  items.forEach((it,i)=>{
+    acum+=it.cfm;const dc=ductCalc(acum);
+    rows+=`<tr><td>Tramo ${i+1}</td><td style="font-size:10px">${items.slice(0,i+1).map(x=>x.nm).join(' + ')}</td>
+    <td class="ca">${acum.toFixed(0)}</td><td>${c2h(acum).toFixed(0)}</td>
+    <td class="ca3">${dc.dir}" (${dc.dmm}mm)</td><td>${dc.vr.toFixed(0)}</td></tr>`;
+  });
+  document.getElementById('convT').innerHTML=rows;
+  const tot=acum,dcF=ductCalc(tot*OVER),nbF=Math.ceil(tot/FILTR/BOLSA_A);
+  document.getElementById('convF').innerHTML=`
+    <table class="dt"><tbody>
+      <tr><td>CFM total ramales</td><td class="ca">${tot.toFixed(0)}</td><td>CFM</td><td>${c2h(tot).toFixed(0)} m³/hr</td></tr>
+      <tr><td>CFM ventilador (+20%)</td><td class="cw">${(tot*OVER).toFixed(0)}</td><td>CFM</td><td>—</td></tr>
+      <tr><td>Ø ducto al colector</td><td class="ca3">${dcF.dir}"</td><td>pulg</td><td>${dcF.dmm} mm</td></tr>
+      <tr><td>Bolsas colector</td><td class="ca2">${nbF}</td><td>bolsas 6"×10ft</td><td>—</td></tr>
+    </tbody></table>`;
+  document.getElementById('rp3').classList.add('vis');
+  document.getElementById('rp3').scrollIntoView({behavior:'smooth',block:'nearest'});
+}
+
+// ══════════════ CAÍDA DE PRESIÓN ══════════════
+// Coeficientes K (Darcy) para accesorios en ducto circular
+const ACCS={
+  recto:     {n:'Tramo recto',icon:'━',hasLen:true, K:0, desc:'f·L/D (usa factor fricción)'},
+  codo90:    {n:'Codo 90° (R/D=1.5)',icon:'↱',K:0.5, desc:'K=0.50 (radio largo)'},
+  codo45:    {n:'Codo 45°',icon:'↗',K:0.25, desc:'K=0.25'},
+  te:        {n:'Tee — ramal 90°',icon:'T',K:1.0, desc:'K=1.00 (ramal)'},
+  entrada:   {n:'Entrada campana (hood)',icon:'◁',K:0.04, desc:'K=0.04 (campana bien formada)'},
+  trans_exp: {n:'Transición expansión',icon:'▷',K:0.25, desc:'K≈0.25 (ángulo 15°)'},
+  trans_con: {n:'Transición contracción',icon:'◁',K:0.10, desc:'K≈0.10 (contracción gradual)'},
+  colector_filtro:{n:'Colector de bolsas (ΔP filtro)',icon:'⬡',K:0, isFilter:true, desc:'ΔP ingresado directamente en in.wg'},
+};
+let tramItems=[];
+
+function togglePres(){
+  const on=document.getElementById('togPres').checked;
+  document.getElementById('presPanel').style.display=on?'block':'none';
+  document.getElementById('presOff').style.display=on?'none':'block';
+  if(on)autoPresCalc();
+}
+function autoPresCalc(){
+  const cfm=parseFloat(document.getElementById('pr_cfm').value)||0;
+  const diam=parseFloat(document.getElementById('pr_diam').value)||10;
+  const temp=parseFloat(document.getElementById('pr_temp').value)||25;
+  const alt=parseFloat(document.getElementById('pr_alt').value)||0;
+  if(!cfm||!diam){document.getElementById('pr_basicInfo').textContent='—';return;}
+  const rho=rhoAir(temp,alt);
+  const A=Math.PI*(diam/24)**2;
+  const v_fps=cfm/A/60; // ft/s
+  const v_fpm=cfm/A;
+  const vp_inwg=rho*(v_fps**2)/(2*32.174)/5.192; // vel pressure in.wg
+  document.getElementById('pr_basicInfo').innerHTML=
+    `ρ aire = ${rho.toFixed(4)} lb/ft³ · Velocidad = ${v_fpm.toFixed(0)} FPM = ${(v_fpm*0.00508).toFixed(1)} m/s · Presión dinámica (VP) = ${vp_inwg.toFixed(4)} in.wg`;
+}
+function rhoAir(t_c,alt_m){
+  // densidad aire ajustada por temperatura y altitud
+  const T_k=t_c+273.15;
+  const P_pa=101325*Math.exp(-0.0289644*9.80665*alt_m/(8.314*T_k));
+  return P_pa*0.0289644/(8.314*T_k)*0.0624; // lb/ft³
+}
+function addTram(type){
+  tramCnt++;
+  const acc=ACCS[type];
+  const d=document.createElement('div');d.className='pres-tramo';d.id='pt_'+tramCnt;
+  let inner=`<span class="pt-lbl" style="font-size:16px">${acc.icon}</span>
+    <span style="font-size:11px;color:var(--muted2);min-width:150px">${acc.n}</span>`;
+  if(acc.hasLen){
+    inner+=`<div class="ig" style="margin:0"><label style="font-size:10px">Long. (ft)</label><input type="number" id="pt_l_${tramCnt}" value="10" step="1" style="width:80px"></div>`;
+  } else if(acc.isFilter){
+    inner+=`<div class="ig" style="margin:0"><label style="font-size:10px">ΔP filtro (in.wg)</label><input type="number" id="pt_l_${tramCnt}" value="4.0" step="0.1" style="width:80px"></div>`;
+  } else {
+    inner+=`<div class="ig" style="margin:0"><label style="font-size:10px">Cantidad</label><input type="number" id="pt_l_${tramCnt}" value="1" step="1" min="1" style="width:60px"></div>`;
+  }
+  inner+=`<span style="font-size:9px;color:var(--muted);max-width:160px">${acc.desc}</span>
+    <span></span>
+    <button class="pt-del" onclick="document.getElementById('pt_${tramCnt}').remove()">✕</button>`;
+  d.innerHTML=inner;d.dataset.type=type;d.dataset.id=tramCnt;
+  document.getElementById('tramList').appendChild(d);
+}
+function calcPres(){
+  const cfm=parseFloat(document.getElementById('pr_cfm').value)||0;
+  const diam=parseFloat(document.getElementById('pr_diam').value)||10;
+  const temp=parseFloat(document.getElementById('pr_temp').value)||25;
+  const alt=parseFloat(document.getElementById('pr_alt').value)||0;
+  if(!cfm||!diam){alert('Completa CFM y diámetro');return;}
+
+  const rho=rhoAir(temp,alt);
+  const A=Math.PI*(diam/24)**2;
+  const v_fps=cfm/A/60;
+  const VP=rho*(v_fps**2)/(2*32.174)/5.192; // vel pressure in.wg
+  // factor fricción Moody (rugosidad ducto metálico ε=0.0005 ft)
+  const eps=0.0005/(diam/12);
+  const f=0.25/Math.pow(Math.log10(eps/3.7),2); // aprox Swamee-Jain turbulento
+
+  let total_dp=0, rows='';
+  document.querySelectorAll('.pres-tramo').forEach(el=>{
+    const type=el.dataset.type;const tid=el.dataset.id;
+    const acc=ACCS[type];
+    const val=parseFloat(document.getElementById('pt_l_'+tid)?.value)||0;
+    let dp=0,KfLD='—',dp_unit=0;
+    if(acc.isFilter){
+      dp=val;KfLD='ingresado';dp_unit=val;
+      rows+=`<tr><td>${acc.icon} ${acc.n}</td><td>1</td><td>—</td><td>${VP.toFixed(4)}</td><td>${dp_unit.toFixed(4)}</td><td class="ca4">${dp.toFixed(4)}</td></tr>`;
+    } else if(acc.hasLen){
+      const fLD=f*(val/(diam/12));
+      dp=fLD*VP;KfLD=`f·L/D = ${f.toFixed(4)}×${val}/${(diam/12).toFixed(3)} = ${fLD.toFixed(3)}`;dp_unit=dp;
+      rows+=`<tr><td>${acc.icon} ${acc.n}</td><td>${val} ft</td><td>${fLD.toFixed(3)}</td><td>${VP.toFixed(4)}</td><td>${dp_unit.toFixed(4)}</td><td class="ca4">${dp.toFixed(4)}</td></tr>`;
+    } else {
+      dp_unit=acc.K*VP;dp=dp_unit*val;KfLD=acc.K.toFixed(2);
+      rows+=`<tr><td>${acc.icon} ${acc.n}</td><td>${val}</td><td>${KfLD}</td><td>${VP.toFixed(4)}</td><td>${dp_unit.toFixed(4)}</td><td class="ca4">${dp.toFixed(4)}</td></tr>`;
+    }
+    total_dp+=dp;
+  });
+  document.getElementById('presTB').innerHTML=rows+
+    `<tr style="border-top:2px solid var(--border2)"><td colspan="5" style="font-weight:700">TOTAL</td><td class="ca4" style="font-weight:700">${total_dp.toFixed(4)} in.wg</td></tr>`;
+
+  const dp_pa=total_dp*249.09;
+  const dp_mbar=dp_pa/100;
+  const hp_est=cfm*total_dp/6356*1.20; // HP ventilador estimado
+  const kw_est=hp_est*0.7457;
+  document.getElementById('rgP').innerHTML=[
+    {l:'ΔP total sistema',v:total_dp.toFixed(3),u:'in.wg',cl:'ca4'},
+    {l:'ΔP en Pascal',v:dp_pa.toFixed(1),u:'Pa',cl:'ca4'},
+    {l:'ΔP en mbar',v:dp_mbar.toFixed(2),u:'mbar',cl:'ca4'},
+    {l:'Presión dinámica',v:VP.toFixed(4),u:'in.wg',cl:'ca'},
+    {l:'HP ventilador est.',v:hp_est.toFixed(2),u:'HP',cl:'cw'},
+  ].map(c=>`<div class="rc"><div class="rl">${c.l}</div><div class="rv ${c.cl}">${c.v}</div><div class="ru">${c.u}</div></div>`).join('');
+
+  const mot=nextIEC(kw_est);
+  document.getElementById('ventTB').innerHTML=`
+    <tr><td>Caudal ventilador</td><td class="ca">${cfm.toFixed(0)}</td><td>CFM</td><td>${c2h(cfm).toFixed(0)} m³/hr</td></tr>
+    <tr><td>Presión estática total</td><td class="ca4">${total_dp.toFixed(3)}</td><td>in.wg</td><td>${dp_pa.toFixed(0)} Pa · ${dp_mbar.toFixed(1)} mbar</td></tr>
+    <tr><td>HP requerido (estimado)</td><td class="cw">${hp_est.toFixed(2)}</td><td>HP</td><td>CFM×SP÷6356×20% margen</td></tr>
+    <tr><td>Motor IEC seleccionado</td><td class="ca2">${mot} kW</td><td>—</td><td>${(mot*1.341).toFixed(1)} HP</td></tr>
+    <tr><td>Factor de fricción Moody</td><td>${f.toFixed(5)}</td><td>—</td><td>Ducto metálico ε=0.0005 ft</td></tr>
+    <tr><td>Velocidad en ducto</td><td>${(v_fps*60).toFixed(0)}</td><td>FPM</td><td>${(v_fps*0.3048).toFixed(1)} m/s</td></tr>`;
+  document.getElementById('presCN').textContent=`Nota: cálculo por Darcy-Weisbach. Verificar con fabricante del ventilador para selección final. Altitud ${alt} m s.n.m. → ρ = ${rho.toFixed(4)} lb/ft³.`;
+  document.getElementById('rpP').classList.add('vis');
+  document.getElementById('rpP').scrollIntoView({behavior:'smooth',block:'nearest'});
+}
+
+// ══════════════ VÁLVULA ROTATORIA ══════════════
+function calcVlv(){
+  const tph=+document.getElementById('v_tph').value||60;
+  const den=+document.getElementById('v_den').value||0.7;
+  const sz=+document.getElementById('v_sz').value||14;
+  const al=+document.getElementById('v_al').value||8;
+  const ef=+document.getElementById('v_ef').value||75;
+  const tm=+document.getElementById('v_tm').value||50;
+  const tr=document.getElementById('v_tr').value;
+  const pr=+document.getElementById('v_pr').value||30;
+  const szm=sz*0.0254,am2=szm**2,Lr=szm*0.85;
+  const vr=am2*Lr*(al-2)/al*(ef/100);
+  const m3h=tph/den,rpm=m3h/(vr*60),cap=rpm*vr*60*den;
+  const tq=am2*Math.abs(pr)*100*szm/2+den*vr*9.81*szm/2;
+  const pkw=tq*rpm*2*Math.PI/60,ms=nextIEC(pkw);
+  document.getElementById('rgV').innerHTML=[
+    {l:'RPM requeridas',v:rpm.toFixed(1),u:'RPM',cl:'ca'},
+    {l:'Capacidad real',v:cap.toFixed(1),u:'t/h',cl:'ca2'},
+    {l:'Vol./revolución',v:(vr*1000).toFixed(2),u:'L/rev',cl:'ca3'},
+    {l:'Potencia eje',v:pkw.toFixed(3),u:'kW',cl:'cw'},
+    {l:'Motor IEC',v:ms+' kW',u:(ms*1.341).toFixed(1)+' HP',cl:'ca2'},
+  ].map(c=>`<div class="rc"><div class="rl">${c.l}</div><div class="rv ${c.cl}">${c.v}</div><div class="ru">${c.u}</div></div>`).join('');
+  document.getElementById('vtb').innerHTML=`
+    <tr><td>Brida cuadrada</td><td>${sz}"×${sz}"</td><td>pulg</td><td>${(szm*1000).toFixed(0)}×${(szm*1000).toFixed(0)} mm</td></tr>
+    <tr><td>Área brida</td><td>${(am2*10000).toFixed(1)}</td><td>cm²</td><td>—</td></tr>
+    <tr><td>Largo rotor estim.</td><td>${(Lr*1000).toFixed(0)}</td><td>mm</td><td>85% ancho brida</td></tr>
+    <tr><td>Álabes</td><td>${al}</td><td>—</td><td>—</td></tr>
+    <tr><td>Eficiencia vol.</td><td>${ef}</td><td>%</td><td>—</td></tr>
+    <tr><td>Vol. útil/rev.</td><td>${(vr*1000).toFixed(3)}</td><td>L/rev</td><td>—</td></tr>
+    <tr><td>RPM requeridas</td><td class="ca">${rpm.toFixed(2)}</td><td>RPM</td><td>Rango típico 5–25</td></tr>
+    <tr><td>Transmisión</td><td>${tr==='directo'?'✅ Directo':'⚠ '+tr}</td><td>—</td><td>—</td></tr>
+    <tr><td>ΔP</td><td>${Math.abs(pr)}</td><td>mbar</td><td>Máx. ±50 mbar</td></tr>
+    <tr><td>Par resistente</td><td>${tq.toFixed(1)}</td><td>N·m</td><td>—</td></tr>
+    <tr><td>Potencia eje</td><td class="cw">${pkw.toFixed(3)}</td><td>kW</td><td>—</td></tr>
+    <tr><td>Motor seleccionado</td><td class="ca2">${ms} kW</td><td>—</td><td>${(ms*1.341).toFixed(1)} HP · directo</td></tr>`;
+  const ok=tr==='directo'&&tm<=80&&Math.abs(pr)<=50&&rpm<=25;
+  let nh='';
+  if(!ok){
+    if(tr!=='directo')nh+='⚠ Usar acoplamiento directo.<br>';
+    if(tm>80)nh+=`⚠ Temp. ${tm}°C > 80°C máx.<br>`;
+    if(Math.abs(pr)>50)nh+=`⚠ ΔP ${Math.abs(pr)} mbar > ±50 mbar spec.<br>`;
+    if(rpm>25)nh+=`⚠ RPM ${rpm.toFixed(1)} > 25 típico.<br>`;
+  } else nh='✅ Todos los parámetros dentro de spec. Rodamientos SKF o equiv. Vida útil >60,000 h.';
+  const ne=document.getElementById('vnote');ne.className=ok?'obox':'wbox';ne.innerHTML=nh;
+  document.getElementById('rpV').classList.add('vis');
+  document.getElementById('rpV').scrollIntoView({behavior:'smooth',block:'nearest'});
+}
+
+// ══════════════ EXPORTAR MEMORIA ══════════════
+function exportMemoria(){
+  document.getElementById('memModal').classList.add('open');
+}
+function closeModal(id){document.getElementById(id).classList.remove('open');}
+
+function exportHTML(){
+  const pr=getProy();
+  // Collect system data
+  if(!sysItems.length){alert('Calcula el sistema primero');return;}
+  const tcfm=sysItems.reduce((a,b)=>a+(b.junc!=='indep'?b.cfm:0),0);
+  const vcfm=tcfm*OVER,nb=Math.ceil(tcfm/FILTR/BOLSA_A),dc=ductCalc(vcfm);
+
+  // Pressure drop data
+  const presOn=document.getElementById('togPres').checked;
+  let presHTML='';
+  if(presOn&&document.getElementById('rpP').classList.contains('vis')){
+    presHTML=`<h2>CAÍDA DE PRESIÓN</h2>`+document.getElementById('rpP').innerHTML;
+  }
+
+  const now=new Date().toLocaleString('es-AR');
+  const html=`<!DOCTYPE html><html lang="es"><head><meta charset="UTF-8">
+<title>Memoria de Cálculo — ${pr.proy}</title>
+<style>
+body{font-family:Arial,sans-serif;font-size:12px;color:#111;background:#fff;padding:20px;max-width:1100px;margin:auto}
+h1{font-size:1.6rem;color:#1a3a6b;margin-bottom:4px}
+.meta{background:#f0f4fa;border:1px solid #c0cce0;border-radius:6px;padding:10px 16px;margin-bottom:16px;font-size:11px;display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.meta b{display:block;color:#555;font-size:10px;text-transform:uppercase}
+h2{font-size:1rem;color:#1a3a6b;border-bottom:2px solid #1a3a6b;padding-bottom:3px;margin:16px 0 8px}
+.cards{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-bottom:14px}
+.card{background:#f5f9ff;border:1px solid #b0c4e0;border-radius:6px;padding:8px 10px;text-align:center}
+.card-l{font-size:9px;color:#666;text-transform:uppercase;margin-bottom:3px}
+.card-v{font-size:1.2rem;font-weight:700;color:#1a3a6b}
+.card-u{font-size:10px;color:#888}
+table{width:100%;border-collapse:collapse;margin-bottom:12px;font-size:11px}
+th{background:#1a3a6b;color:#fff;padding:4px 8px;text-align:left;font-size:10px}
+td{padding:4px 8px;border-bottom:1px solid #dde}
+tr:nth-child(even) td{background:#f5f7fa}
+.nota{background:#fff8e0;border-left:3px solid #e0a000;padding:6px 10px;font-size:10px;color:#555;border-radius:0 4px 4px 0;margin-bottom:10px}
+.footer{margin-top:20px;font-size:10px;color:#888;border-top:1px solid #ddd;padding-top:6px}
+@media print{@page{margin:15mm}.footer{position:fixed;bottom:0}}
+
+/* ══ CALIDRA BRAND VARIABLES ══ */
+:root {
+  --cal-blue:#1a3a6b;
+  --cal-blue2:#0f2548;
+  --cal-gold:#f0a500;
+}
+/* Override body font */
+body { font-family:'Barlow','Segoe UI','Helvetica Neue',Arial,sans-serif; }
+
+/* ══ CORPORATE HEADER ══ */
+.cal-header {
+  background: linear-gradient(135deg, var(--cal-blue2) 0%, var(--cal-blue) 60%, #1e4a85 100%);
+  border-bottom: 3px solid var(--cal-gold);
+  position: relative; overflow: hidden;
+}
+.cal-header::before {
+  content:''; position:absolute; inset:0; pointer-events:none;
+  background: radial-gradient(ellipse at 80% 50%, rgba(255,255,255,0.05) 0%, transparent 60%);
+}
+.cal-header-inner {
+  position:relative; display:flex; align-items:center;
+  padding:16px 24px; gap:20px; flex-wrap:wrap;
+}
+.cal-logo-wrap {
+  background:#fff; border-radius:8px; padding:8px 14px;
+  display:flex; align-items:center; justify-content:center;
+  box-shadow:0 2px 14px rgba(0,0,0,0.3); flex-shrink:0;
+}
+.cal-logo-wrap img { height:56px; display:block; }
+.cal-vdiv {
+  width:1px; height:52px; flex-shrink:0; margin:0 4px;
+  background: linear-gradient(to bottom, transparent, rgba(255,255,255,0.25), transparent);
+}
+.cal-title-block { flex:1; min-width:200px; }
+.cal-eyebrow {
+  font-size:9px; font-weight:700; letter-spacing:.18em;
+  color:var(--cal-gold); text-transform:uppercase;
+  display:flex; align-items:center; gap:6px; margin-bottom:5px;
+}
+.cal-eyebrow::before { content:''; display:inline-block; width:16px; height:1px; background:var(--cal-gold); }
+.cal-tool-title {
+  font-family:'Barlow Condensed', sans-serif;
+  font-weight:800; font-size:1.55rem; letter-spacing:.02em;
+  color:#fff; line-height:1.1; text-transform:uppercase;
+}
+.cal-subtitle { font-size:11px; color:rgba(255,255,255,0.55); margin-top:4px; }
+.cal-credits { margin-top:6px; }
+.cal-credits-area {
+  font-size:9px; font-weight:700; letter-spacing:.1em;
+  color:rgba(255,255,255,0.45); text-transform:uppercase;
+}
+.cal-credits-name { font-size:11.5px; font-weight:600; color:rgba(255,255,255,0.85); }
+.cal-badges { display:flex; flex-direction:column; align-items:flex-end; gap:6px; flex-shrink:0; }
+.cal-badge {
+  font-family:'Courier New', monospace; font-size:10.5px;
+  background:rgba(255,255,255,0.1); border:1px solid rgba(255,255,255,0.2);
+  border-radius:4px; padding:4px 12px; color:rgba(255,255,255,0.85);
+  letter-spacing:.04em; white-space:nowrap; backdrop-filter:blur(4px);
+}
+.cal-badge span { color:var(--cal-gold); font-weight:700; }
+
+/* Updated subbar */
+.sub {
+  color:var(--muted); font-size:11px; padding:5px 24px 7px;
+  border-bottom:1px solid var(--border); background:var(--bg2);
+  display:flex; align-items:center; gap:10px; flex-wrap:wrap;
+}
+.sub-norm {
+  background:rgba(240,165,0,0.12); border:1px solid rgba(240,165,0,0.3);
+  border-radius:3px; padding:1px 7px; color:var(--cal-gold);
+  font-family:monospace; font-size:10px; font-weight:600;
+}
+
+/* Tab active color → gold */
+.tab.active { color:var(--cal-gold) !important; border-bottom-color:var(--cal-gold) !important; }
+.tab { padding:9px 16px; font-weight:600; letter-spacing:.02em; }
+.tabs { padding:0 24px; }
+.tc { padding:16px 24px; }
+</style></head><body>
+<div style="background:#1a3a6b;color:#fff;padding:14px 20px;border-radius:6px 6px 0 0;display:flex;align-items:center;gap:14px;border-bottom:3px solid #f0a500">
+  <div style="background:#fff;border-radius:6px;padding:6px 12px;display:inline-flex;align-items:center">
+    <img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAH8AAABGCAIAAABqqtwhAAABCGlDQ1BJQ0MgUHJvZmlsZQAAeJxjYGA8wQAELAYMDLl5JUVB7k4KEZFRCuwPGBiBEAwSk4sLGHADoKpv1yBqL+viUYcLcKakFicD6Q9ArFIEtBxopAiQLZIOYWuA2EkQtg2IXV5SUAJkB4DYRSFBzkB2CpCtkY7ETkJiJxcUgdT3ANk2uTmlyQh3M/Ck5oUGA2kOIJZhKGYIYnBncAL5H6IkfxEDg8VXBgbmCQixpJkMDNtbGRgkbiHEVBYwMPC3MDBsO48QQ4RJQWJRIliIBYiZ0tIYGD4tZ2DgjWRgEL7AwMAVDQsIHG5TALvNnSEfCNMZchhSgSKeDHkMyQx6QJYRgwGDIYMZAKbWPz9HbOBQAAAflklEQVR4nO18e3hVxdX3WjOz99nnkoSQcBNNIBgKBBAVFaiIIFG0iFig3qog9EGL+hR964f1tai8VXwBFYsKVaH1WgFFqyhQblGCiFyEAEZKQK4SEkJyDueybzPr+2PIaRqEoqLQ52X9kZzsMzN77d9as2bddjAWi8EZOkXETjUD/6fpDPqnks6gfyrpDPqnks6gfyrpDPqnks6gfyrpDPqnks6gfyrpDPqnksSpZuBEiYhQf0I8tZycRDoddZ+QFBIAeByQmJDcB845B9PkGGCSE3AGRCh9rhRTQpFQIBmq/zTBnI66zxQggMeQERKRYhAyUB48wKKOkZvrZUV83/cRTMVQkmTgM0JCJDrVjH9rOi3RBwBAoThTkLK8DDuRmrOsat6H8sAho33+2SOGZHe/6LA0OAEHcAhSJiFR2AUAkKfjZj4m4WmYYVZIAMh99E0I+fG6l96onvhCzsFKAEiBtM8/L//xh8zeP61DMCQKxRyBivmWr5D+w4zP6Yi+tiDKkAEnbv9pdnTyTONgpQwjU55JrM5l8fPPa//ofUbfSx1iTHIkRqh84SMhU/9Jyn868ooKGLLMeCr+wptVT71oHayUAXIlScVtwiwumqzbUjVuIiz8JMMHl0vJlCmBKSCA/yTNPx3QJwBGhAAKAQlBkWNx03NjL7558KmXjEMHUyFkRGGXozIMT7ioVJjEli/3PvKUs/SjMFOSgc8YU5wRkwgKiRFxBQSoTm9pnHr0GSkEpQCBmJAgGIZSyZqZr1VPndHkwH6DMcMTqJhnSOBMMiTwufRNwzQ2fb7jf/6XFn2cpaQjQKHgimG9/jMABKTTezOcevQBweFMgRCSSUMG3bgz45XE5GetmioyOJfAFDoGE6CY5yIDyYCBBPKVxUMb/rHn90/aS5dnkuMzRYSWz7jktuAJg3GlLHlau6GnHn2XIwAzFElBlkwdfPHVqqkzQtWVnGPUoITpE3MZeQnD8LOyDBctxWIBdIQK+DJgKnPLlr0PT0n9fXkmSof7KUGMGFeMAADoNA8C/g36VE/fbXU8hv/X8LohMeCRMvwIpaIz/npw0p+CNQd90wIpDIUmyYDyPYeswT9r9cz4+AVdmMubeAZTihPFDemHZKCsfNeDk51Fy8IBpbinyDMlWD5KBs7pGM/8k76BuzTiiMgYQ0SllFIKABDxWIBq0sPSdKzxiojqRzKJnLFQIl77ypxDU15sWlvrBAE8AmBBiZaEg8wQVxe3/O1vva5ts5s0i41/Bjd+bnB0GZo++VyFTI5bt+16ZFIhUJPLfxrj0lcU8JkjQHIyjzL9J6hPjB1TNb9xheOMPxY19vc16IZhGIYBALZtE5FlWUII3/c9z/M871gC4JwHAoGGTCilUqlUI0aJKGgFhSH0H5IxHq2rmj7r4NRZGdUHmCmZIlLMNphBvuspcf3gNk8+Bnlnuz6YAmDVior/9zCu+jzMODIhQBCSa3BIunZR13Mevte4ro/NrYCHElVKOuT40GC3IWIgEDAM41gCICKllJTScRwi+kZMTdMMBAINV3Bd13Gc46vm0fQv6BOREIIxtnfv3tWrV3/xxRf79u0DgMzMzEgk0q1bt969e+fk5Gi20nfSnxGxrq7u/fffP3DgQCAQUEr5vn/22WcPGjQoFApJKfV4IjINY+HCRevWrQsFg0QEyIuqvm7z/odZu6LCICAPyAJkAfIPKTd482C49ZZ3tlbU1R7IUOEoYG6LyLCsbOeZmcl16/5h8A2G4TOG4BugUh4Y7QuDA36qcnJzQtlNsiLdL7koLy/fcRyllGbS9/0PP/xw06ZNRwtACGEYRiAQaNasWWFhYdeuXRljrus20ifLstauXbtgwQJtG4jIdd3LLrusT58+jbb+v6dYA0omk5WVlVOmTOnatWskEmk0Misrq3v37tOmTYvH44lEIhqNpifW1tZKKd96661gMNhwSiQSKSkpcV23rq5Oj6yrq1NK3XjjjQ2HjbIy9maeVQu5e82snVbkKyunymi+jTXbMuxm2r996cL5FjfTg1uf1eqLVR/7Jcu+uPiy4cjBBMgADAKzkIURDAAABMhkVmaTjKLzO0+bNi0ajSaTydra2ng8XlVVNXjw4ONjEg6H8/Ly7rzzzu3bt6dSqWg0qh9W/0wkEqNHj2405eKLL969e3cymUw/6YnQEalqrT906NC4cePGjRtXVlYWj8eFEHorcM4Nw4hGo2vXrh03btxzzz3n+35D3eec27ZdUlKSSqX0FMaYECIej7///vuN9q9SygyYjDHDNDhnjDEjHGKCJYRKGESIpoRa5aphVxdMeIhaFiRchWHBOBMGZ4wFAmYtMepzWcHjv1cdi8AFnhRoc8M2jQQLSGRMCB5IgheLHd7y+eZ777133Lhxhw8f1srOGItEIowxwzA455zzhuZC749EIrF79+4ZM2Y88MADdXV12ghrsixr9+7dpaWl6RX0827atKmsrEyIb3fKMw0fY8z3/alTp7788stKKc2W7/u+73POlVKe52kZJJPJxx9/vLS0NBgMKqX0+WNZVkVFxcKFC/URDfXnEiJ+8MEHu3btFEIc2ZUEjAAJ9EmuSCmliJTDVVIQlzzTDTjKZAP7tRt/L57dFpPE0GSITCpQpJQChehzx4bAFf1yLr0UAAxAhdJFlzggmAqYJx2lZCaxMOO+78+YMWPWrFlpaPSdpZREJKVs0qRJx44di4qK2rZtK4TQbGupzJs379NPP9ViQ0RtqVasWPHll1/quXodRLRt++2335ZScs5P3EVkeqi2Za+88goAMMb0om3atPn973//yiuvTJ48uUuXLvpmiBiNRp9++unq6uqGol6/fv2OHTug/tRK/9y1a1fpyk/0GUVAnAgZN7gAACQABQBgSWVIsCSLuEaMOFxb3PbRhzCvrZdypImSKdNHAmCEAOAjEkLQ88FHxxQAIEFZwICoc89LJk1/9snJ/3vLTbc0bdYsRioFknGOiLNmzdq5c6dpmkdDM/DagX/729/mzJkzf/78p556qmnTpmnVkVJu2LDB8zzGmJQyvZuVUholvVf0+FWrVu3atYtz/u10HxE9z1uwYEFVVZU+RoiodevWzz///Pjx46+//vqxY8fOnDmzqKhIStmsWbNu3brl5ubG43E9WAgRi8Xee+89zRMRde/ePS8vT3+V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" alt="CALIDRA" style="height:44px;display:block">
+  </div>
+  <div style="width:1px;height:40px;background:rgba(255,255,255,0.25);margin:0 4px"></div>
+  <div style="flex:1">
+    <div style="font-size:8px;font-weight:700;letter-spacing:.15em;color:#f0a500;text-transform:uppercase;margin-bottom:3px">Memoria de Cálculo</div>
+    <div style="font-size:1.1rem;font-weight:800;text-transform:uppercase;color:#fff;letter-spacing:.02em">Seleccionador y Calculador — Sistema de Colección de Polvos</div>
+    <div style="font-size:10px;color:rgba(255,255,255,0.6);margin-top:2px">Área Dirección Técnica · Jesús Puentes García</div>
+  </div>
+  <div style="font-family:monospace;font-size:10px;background:rgba(255,255,255,0.12);border:1px solid rgba(255,255,255,0.2);border-radius:4px;padding:4px 10px;color:#f0a500;font-weight:700">EGC-100-24</div>
+</div>
+<div class="meta">
+  <div><b>Proyecto</b>${pr.proy}</div>
+  <div><b>Planta / Ubicación</b>${pr.planta}</div>
+  <div><b>Elaboró</b>${pr.autor}</div>
+  <div><b>Fecha</b>${pr.fecha} · Generado: ${now}</div>
+</div>
+<div class="nota">Norma aplicada: EGC-100-24 · Criterio Calidra · 4,500 FPM · 4.3 CFM/ft² · Bolsa 6"Ø×10ft = 15.708 ft²</div>
+
+<h2>RESUMEN DEL SISTEMA</h2>
+<div class="cards">
+  <div class="card"><div class="card-l">CFM Total</div><div class="card-v">${tcfm.toFixed(0)}</div><div class="card-u">CFM</div></div>
+  <div class="card"><div class="card-l">m³/hr Total</div><div class="card-v">${c2h(tcfm).toFixed(0)}</div><div class="card-u">m³/hr</div></div>
+  <div class="card"><div class="card-l">Bolsas Colector</div><div class="card-v">${nb}</div><div class="card-u">bolsas 6"×10ft</div></div>
+  <div class="card"><div class="card-l">CFM Ventilador</div><div class="card-v">${vcfm.toFixed(0)}</div><div class="card-u">+20%</div></div>
+  <div class="card"><div class="card-l">Ø Ducto Principal</div><div class="card-v">${dc.dir}"</div><div class="card-u">${dc.dmm} mm</div></div>
+</div>
+
+<h2>EQUIPOS DEL SISTEMA</h2>
+<table><tr><th>#</th><th>Equipo</th><th>Material</th><th>CFM</th><th>m³/hr</th><th>Ø Ducto ramal</th><th>Conexión</th><th>Fórmula Calidra</th></tr>
+${sysItems.map((it,i)=>`<tr><td>${i+1}</td><td>${EQ[it.k].n}</td><td>${MATS[it.mat].n}</td>
+<td><b>${it.cfm.toFixed(0)}</b></td><td>${c2h(it.cfm).toFixed(0)}</td><td>${it.dtxt}</td>
+<td>${it.junc==='comun'?'Colector común':it.junc==='ramal'?'Ramal propio':'Independiente'}</td>
+<td style="font-size:10px">${EQ[it.k].nota}</td></tr>`).join('')}
+</table>
+
+<h2>COLECTOR DE BOLSAS CONSOLIDADO</h2>
+<table><tr><th>Parámetro</th><th>Valor</th><th>Unidad</th><th>Nota</th></tr>
+<tr><td>CFM total proceso</td><td><b>${tcfm.toFixed(0)}</b></td><td>CFM</td><td>${c2h(tcfm).toFixed(0)} m³/hr</td></tr>
+<tr><td>Relación de filtración</td><td>${FILTR}</td><td>CFM/ft²</td><td>Criterio Calidra EGC-100-24</td></tr>
+<tr><td>Área filtrante requerida</td><td>${(tcfm/FILTR).toFixed(1)}</td><td>ft²</td><td>CFM÷${FILTR}</td></tr>
+<tr><td>Área por bolsa (6"Ø×10ft)</td><td>${BOLSA_A.toFixed(3)}</td><td>ft²</td><td>π×(6/12)×10</td></tr>
+<tr><td>Número de bolsas</td><td><b>${nb}</b></td><td>bolsas</td><td>↑redondeado</td></tr>
+<tr><td>Área real instalada</td><td>${(nb*BOLSA_A).toFixed(1)}</td><td>ft²</td><td>—</td></tr>
+<tr><td>CFM ventilador (+20%)</td><td><b>${vcfm.toFixed(0)}</b></td><td>CFM</td><td>${c2h(vcfm).toFixed(0)} m³/hr</td></tr>
+</table>
+
+<h2>DUCTO PRINCIPAL</h2>
+<table><tr><th>Parámetro</th><th>Valor</th><th>Unidad</th><th>Nota</th></tr>
+<tr><td>Velocidad de diseño</td><td>${FPM_D.toLocaleString()}</td><td>FPM</td><td>${fpm2ms(FPM_D).toFixed(1)} m/s</td></tr>
+<tr><td>Área ducto requerida</td><td>${dc.af.toFixed(4)}</td><td>ft²</td><td>CFM_v÷FPM</td></tr>
+<tr><td>Ø calculado</td><td>${dc.di.toFixed(2)}</td><td>in</td><td>—</td></tr>
+<tr><td>Ø comercial</td><td><b>${dc.dir}"</b></td><td>pulg</td><td><b>${dc.dmm} mm</b></td></tr>
+<tr><td>Velocidad real</td><td>${dc.vr.toFixed(0)}</td><td>FPM</td><td>${fpm2ms(dc.vr).toFixed(1)} m/s</td></tr>
+</table>
+
+${presHTML}
+
+<div class="footer">Memoria generada con Calculadora Colector de Polvo — Calidra EGC-100-24 · ${now}</div>
+</body></html>`;
+
+  const blob=new Blob([html],{type:'text/html'});
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);
+  a.download=`Memoria_Colector_${(pr.proy||'Proyecto').replace(/\s+/g,'_')}_${pr.fecha||'hoy'}.html`;
+  a.click();
+  closeModal('memModal');
+}
+
+// ══════════════ TABS ══════════════
+function T(t){
+  document.querySelectorAll('.tc').forEach(e=>e.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(e=>e.classList.remove('active'));
+  document.getElementById('tab-'+t).classList.add('active');
+  const m={calc:0,sistema:1,ducto:2,pres:3,valvula:4};
+  document.querySelectorAll('.tab')[m[t]].classList.add('active');
+}
+
+// ══════════════ START ══════════════
+initMats();initEQ();
+document.getElementById('inp_fecha').value=new Date().toISOString().slice(0,10);
+addConv();addConv();addConv();
+addTram('entrada');addTram('recto');addTram('codo90');addTram('colector_filtro');
+</script>
+</body>
+</html>
